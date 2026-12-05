@@ -285,6 +285,7 @@ details.spec[open]{display:grid;gap:12px}
 .empty{color:var(--mut);font-size:15px;margin:4px 0}
 #toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--pink);color:var(--on);padding:10px 18px;border-radius:999px;font:600 15px Inter,sans-serif;z-index:40;box-shadow:0 6px 20px rgb(0 0 0/.2)}
 .mt{margin-top:20px}
+.fs-my{display:grid;gap:10px;border-top:1px dashed var(--line);padding-top:12px}
 </style>
 </head>
 <body>
@@ -435,7 +436,13 @@ details.spec[open]{display:grid;gap:12px}
             <label class="fl"><span id="l-min">Lot minimum</span><input id="f-min" inputmode="decimal" autocomplete="off"></label>
             <label class="fl"><span id="l-step">Kelipatan lot</span><input id="f-step" inputmode="decimal" autocomplete="off"></label>
           </div>
-          <p class="hint c-only">Di MT4/MT5: Market Watch → klik kanan simbol → Specification.</p>
+          <label class="fl c-only">Nilai 1,00 gerak harga per 1 lot (mata uang akun)<input id="f-vpl" inputmode="decimal" autocomplete="off" placeholder="opsional"><small>Bila diisi, angka ini dipakai langsung dan ukuran kontrak hanya untuk margin. Paling akurat untuk akun cent: buka 0,01 lot di demo, lihat perubahan P/L saat harga bergerak 1,00, lalu kalikan 100.</small></label>
+          <p class="hint c-only">Di MT5: Market Watch → klik kanan simbol → Specification.</p>
+          <div class="fs-my c-only">
+            <label class="fl">Simpan spesifikasi ini sebagai<input id="f-myname" autocomplete="off" placeholder="mis. FxPro GoldOne"></label>
+            <div class="qk"><button type="button" class="pri" data-act="mysave">Simpan ke Instrumen saya</button><button type="button" data-act="mydel" id="b-mydel" hidden>Hapus instrumen ini</button></div>
+            <small class="hint">Ikut tersimpan: ukuran kontrak, satuan, lot min & kelipatan, spread, nilai gerak, dan mata uang akun yang sedang dipilih.</small>
+          </div>
         </details>
       </div>
 
@@ -595,9 +602,11 @@ details.spec[open]{display:grid;gap:12px}
         <h3 id="j-ft">Catat trade</h3>
         <div class="row2">
           <label class="fl">Tanggal<input id="j-date" type="date"></label>
-          <label class="fl">Instrumen<input id="j-ins" list="j-insl" autocomplete="off" autocapitalize="characters"></label>
+          <label class="fl">Instrumen<input id="j-ins" list="j-insl" autocomplete="off"></label>
         </div>
-        <datalist id="j-insl"><option>XAUUSD</option><option>XAGUSD</option><option>EURUSD</option><option>GBPUSD</option><option>USDJPY</option><option>BTCUSDT</option><option>ETHUSDT</option><option>USOIL</option></datalist>
+        <datalist id="j-insl"></datalist>
+        <label class="fl">Akun / broker<input id="j-acc" list="j-accl" autocomplete="off" placeholder="mis. FxPro cent"></label>
+        <datalist id="j-accl"></datalist>
         <div class="row2">
           <div class="fl">Arah<div class="sg dir" data-j="j-dir"><button type="button" data-v="buy">Buy</button><button type="button" data-v="sell">Sell</button></div></div>
           <label class="fl">Rilis terkait<select id="j-news"></select></label>
@@ -628,9 +637,10 @@ details.spec[open]{display:grid;gap:12px}
     <div class="out">
       <div class="lw"><div class="lh">Riwayat</div><div class="jlist" id="j-list"></div></div>
       <div class="lw"><div class="lh">Hasil per rilis berita</div><div id="j-news-t"></div></div>
+      <div class="lw"><div class="lh">Hasil per akun / broker</div><div id="j-acc-t"></div></div>
       <div class="lw"><div class="lh">Cadangan data</div>
         <div class="qk"><button type="button" data-jact="json">Ekspor cadangan (JSON)</button><button type="button" data-jact="csv">Ekspor CSV (Excel)</button><label class="filebtn">Impor cadangan<input type="file" id="j-imp" accept=".json,application/json" hidden></label></div>
-        <p class="hint">Cadangan JSON berisi jurnal dan rencana news. CSV hanya jurnal, untuk dibuka di Excel atau Google Sheets.</p>
+        <p class="hint">Cadangan JSON berisi jurnal, rencana news, dan Instrumen saya. CSV hanya jurnal, untuk dibuka di Excel atau Google Sheets.</p>
       </div>
     </div>
   </div>
@@ -861,12 +871,17 @@ const CFDL=[
 ['Lainnya','LAINNYA',1e5,'unit','USD',1e-4,0,1,20,1,5,5,5]];
 const KRL=[['BTCUSDT','BTC',.001,85000,1200,150,1],['ETHUSDT','ETH',.01,3000,60,8,2],['SOLUSDT','SOL',.1,150,5,.4,3],['XRPUSDT','XRP',1,2.2,.08,.01,4],['LAINNYA','koin',.001,100,2,.2,4]];
 const INS={cfd:{},kr:{}};
+const KMY='mr-instr-v1';
+const loadMy=()=>{let a=[];try{a=JSON.parse(localStorage.getItem(KMY)||'[]');if(!Array.isArray(a))a=[]}catch(e){}return a};
+const putMy=a=>{try{localStorage.setItem(KMY,JSON.stringify(a));return true}catch(e){return false}};
 CFDL.forEach(([g,k,c,cu,q,u,bu,p,d,sp,ns,nl,dp])=>{INS.cfd[k]={g,k,c,cu,q,u,bu:!!bu,p,d,sp,ns,nl,dp,min:.01,st:.01}});
 KRL.forEach(([k,b,st,p,d,nl,dp])=>{INS.kr[k]={k,b,st,min:st,p,d,nl,dp}});
+const addMy=()=>{Object.keys(INS.cfd).forEach(k=>{if(INS.cfd[k].my)delete INS.cfd[k]});loadMy().forEach(o=>{if(o&&o.k&&o.name)INS.cfd[o.k]=Object.assign({g:'Instrumen saya',my:1,cu:'unit',bu:false,p:1,d:10,sp:0,ns:0,nl:0,dp:2,min:.01,st:.01,c:1,q:'USD',u:1},o)})};
+addMy();
 const COMMON=['f-bal','f-rm','f-rv','f-ins','f-min','f-step','f-dir','f-im','f-en','f-sl','f-tp1','f-tp2','f-tp3','f-p1','f-p2','f-p3','f-lev','f-slip'];
-const FL={cfd:COMMON.concat(['f-cur','f-idr','f-so','f-con','f-q','f-u','f-ref','f-sp']),kr:COMMON.concat(['f-type','f-kq','f-mm','f-fee','f-mmr','f-fr','f-hrs'])};
+const FL={cfd:COMMON.concat(['f-cur','f-idr','f-so','f-con','f-q','f-u','f-ref','f-sp','f-vpl']),kr:COMMON.concat(['f-type','f-kq','f-mm','f-fee','f-mmr','f-fr','f-hrs'])};
 const DEF={
-cfd:{'f-bal':'5000','f-rm':'pct','f-rv':'1','f-ins':'XAUUSD','f-min':'0,01','f-step':'0,01','f-dir':'sell','f-im':'price','f-en':'3650','f-sl':'3660','f-tp1':'3630','f-tp2':'3610','f-tp3':'','f-p1':'50','f-p2':'50','f-p3':'','f-lev':'500','f-slip':'0','f-cur':'USD','f-idr':'10000','f-so':'50','f-con':'100','f-q':'USD','f-u':'1','f-ref':'','f-sp':'0,3'},
+cfd:{'f-bal':'5000','f-rm':'pct','f-rv':'1','f-ins':'XAUUSD','f-min':'0,01','f-step':'0,01','f-dir':'sell','f-im':'price','f-en':'3650','f-sl':'3660','f-tp1':'3630','f-tp2':'3610','f-tp3':'','f-p1':'50','f-p2':'50','f-p3':'','f-lev':'500','f-slip':'0','f-cur':'USD','f-idr':'10000','f-so':'50','f-con':'100','f-q':'USD','f-u':'1','f-ref':'','f-sp':'0,3','f-vpl':''},
 kr:{'f-bal':'1000','f-rm':'pct','f-rv':'1','f-ins':'BTCUSDT','f-min':'0,001','f-step':'0,001','f-dir':'buy','f-im':'price','f-en':'85000','f-sl':'83800','f-tp1':'87400','f-tp2':'89800','f-tp3':'','f-p1':'50','f-p2':'50','f-p3':'','f-lev':'10','f-slip':'0','f-type':'fut','f-kq':'USDT','f-mm':'iso','f-fee':'0,05','f-mmr':'0,5','f-fr':'0,01','f-hrs':'24'}};
 const KEY='kalk-lot-v1';
 let st={cfd:Object.assign({},DEF.cfd),kr:Object.assign({},DEF.kr)},m='cfd',LV=null;
@@ -888,8 +903,9 @@ const SI=()=>INS[m][$('f-ins').value]||Object.values(INS[m])[0];
 
 const optionsFor=md=>{
   if(md==='kr')return Object.values(INS.kr).map(o=>`<option value="${o.k}">${o.k==='LAINNYA'?'Lainnya (atur sendiri)':o.k}</option>`).join('');
-  const g={};Object.values(INS.cfd).forEach(o=>{(g[o.g]=g[o.g]||[]).push(o)});
-  return Object.keys(g).map(k=>`<optgroup label="${k}">${g[k].map(o=>`<option value="${o.k}">${o.k==='LAINNYA'?'Lainnya (atur sendiri)':o.k}</option>`).join('')}</optgroup>`).join('');
+  const g={},ex=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));Object.values(INS.cfd).forEach(o=>{(g[o.g]=g[o.g]||[]).push(o)});
+  const order=Object.keys(g).sort((a,b)=>(b==='Instrumen saya')-(a==='Instrumen saya'));
+  return order.map(k=>`<optgroup label="${k}">${g[k].map(o=>`<option value="${ex(o.k)}">${o.k==='LAINNYA'?'Lainnya (atur sendiri)':ex(o.name||o.k)}</option>`).join('')}</optgroup>`).join('');
 };
 const read=()=>{FL[m].forEach(id=>{st[m][id]=$(id).value})};
 const save=()=>{read();try{localStorage.setItem(KEY,JSON.stringify({m,st}))}catch(e){}};
@@ -912,12 +928,13 @@ const labels=()=>{
   if(needRef)$('l-ref').textContent=`Harga ${REF[q][0]} saat ini`;
   const spot=m==='kr'&&$('f-type').value==='spot';vLot.querySelectorAll('.fut').forEach(e=>{e.hidden=spot});
   $('l-min').textContent=m==='cfd'?'Lot minimum':`Ukuran minimum (${S.b})`;$('l-step').textContent=m==='cfd'?'Kelipatan lot':'Kelipatan ukuran';
-  $('specsum').textContent=m==='cfd'?`1 lot = ${fmt(v('f-con')||0,2)} ${S.cu} · kuotasi ${q} · ${u<1?'1 pip = '+$('f-u').value:'jarak dihitung dalam harga'} · lot min ${$('f-min').value}`:`Ukuran posisi dalam ${S.b} · minimum ${$('f-min').value} · kelipatan ${$('f-step').value}`;
+  $('b-mydel').hidden=!S.my;
+  $('specsum').textContent=m==='cfd'?`${v('f-vpl')>0?'Nilai gerak 1,00 = '+$('f-vpl').value+' '+c+' per lot · ':''}1 lot = ${fmt(v('f-con')||0,2)} ${S.cu} · kuotasi ${q} · ${u<1?'1 pip = '+$('f-u').value:'jarak dihitung dalam harga'} · lot min ${$('f-min').value}`:`Ukuran posisi dalam ${S.b} · minimum ${$('f-min').value} · kelipatan ${$('f-step').value}`;
 };
 const applyPreset=()=>{
   const S=SI(),u=m==='cfd'?S.u:1,sgn=$('f-dir').value==='buy'?1:-1,dist=$('f-im').value==='dist',set=(id,val)=>{$(id).value=val};
   set('f-min',w(S.min,4));set('f-step',w(S.st,4));set('f-slip','0');
-  if(m==='cfd'){set('f-con',String(S.c));set('f-q',S.q);set('f-u',w(S.u,4));set('f-sp',w(S.sp,4));set('f-ref',S.q!=='USD'&&!S.bu?REFDEF[S.q]:'')}
+  if(m==='cfd'){set('f-con',w(S.c,6));set('f-q',S.q);set('f-u',w(S.u,6));set('f-sp',w(S.sp,4));set('f-ref',S.q!=='USD'&&!S.bu?REFDEF[S.q]:'');set('f-vpl',S.vpl>0?w(S.vpl,6):'');if(S.cur)set('f-cur',S.cur);set('f-myname',S.my?S.name:'')}
   set('f-en',w(S.p,S.dp));
   const dd=u<1?1:S.dp;
   if(dist){set('f-sl',w(S.d,dd));set('f-tp1',w(2*S.d,dd));set('f-tp2',w(3*S.d,dd))}
@@ -952,9 +969,10 @@ const calc=()=>{
   if(!spot&&!(lev>0))err.push('Isi leverage.');
   if(m==='cfd'){
     const q=$('f-q').value;fxr=$('f-cur').value==='IDR'?v('f-idr'):1;if(!(fxr>0))err.push('Isi kurs USD/IDR akun.');
-    if(q!=='USD'){if(S.bu&&E>0)conv=1/E;else{const r=v('f-ref');if(!(r>0))err.push(`Isi harga ${REF[q][0]} untuk konversi.`);conv=REF[q][1]?1/r:r}}
+    const ovr=v('f-vpl')>0;
+    if(q!=='USD'){if(S.bu&&E>0)conv=1/E;else{const r=v('f-ref');if(r>0)conv=REF[q][1]?1/r:r;else if(!ovr)err.push(`Isi harga ${REF[q][0]} untuk konversi.`)}}
     if(!(v('f-con')>0))err.push('Isi ukuran kontrak.');
-    vpl=v('f-con')*conv*fxr;
+    vpl=ovr?v('f-vpl'):v('f-con')*conv*fxr;
   }
   if(err.length){renderErr(err);return}
   let tps=[1,2,3].map(i=>{const s=$('f-tp'+i).value.trim();if(!s)return null;const x=num(s);if(!isFinite(x))return null;return {i,p:dist?E+sgn*x*u:x,pct:Math.max(0,v('f-p'+i)||0)}}).filter(Boolean);
@@ -1007,7 +1025,7 @@ const calc=()=>{
   if(al.length>1)sr.push(['TP1 lalu sisa ditutup di entry',be]);
   if(al.length)sr.push(['Semua TP tercapai',all]);
   rows=sr.concat(rows);
-  window.MR_last={ins:$('f-ins').value==='LAINNYA'?'':$('f-ins').value,dir:sgn>0?'buy':'sell',lot:size,en:E,sl:SL,tp:al.length?al[al.length-1].p:null,risk:lossW,dp};
+  window.MR_last={ins:S.k==='LAINNYA'?'':(S.name||S.k),dir:sgn>0?'buy':'sell',lot:size,en:E,sl:SL,tp:al.length?al[al.length-1].p:null,risk:lossW,dp};
   $('o-top').innerHTML=`<div class="big"><div class="lbl">${m==='cfd'?'Ukuran lot':'Ukuran posisi'}</div><div class="val">${sizeTxt}</div><div class="rk">Risiko terburuk <b>${money(-lossW)}</b> (${pc(lossW/bal)} saldo)${slp>0?' · tanpa slippage '+money(-lossN):''}</div><div class="raw">Hitungan mentah ${fmt(raw,5)} ${unitTxt}, dibulatkan ke bawah.</div></div>
   ${wr.length?`<div class="warn"><ul>${wr.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:''}
   <div class="mets">${mets.map(([n,val])=>`<div class="met"><div class="n">${n}</div><div class="v">${val}</div></div>`).join('')}</div>
@@ -1063,12 +1081,28 @@ const onSeg=(f,val)=>{
 vLot.addEventListener('click',ev=>{
   const b=ev.target.closest('.sg button');if(b){onSeg(b.parentElement.dataset.f,b.dataset.v);return}
   const lv=ev.target.closest('[data-lev]');if(lv){$('f-lev').value=lv.dataset.lev;calc();return}
+  const my=ev.target.closest('[data-act=mysave],[data-act=mydel]');
+  if(my){
+    const S=SI(),a=loadMy();
+    if(my.dataset.act==='mydel'){if(!S.my||!confirm(`Hapus "${S.name}" dari Instrumen saya?`))return;putMy(a.filter(o=>o.k!==S.k));addMy();$('f-ins').innerHTML=optionsFor(m);$('f-ins').value='XAUUSD';applyPreset();segsync();labels();calc();return}
+    const name=$('f-myname').value.trim();if(!name){$('f-myname').focus();$('f-myname').placeholder='Isi nama dulu, mis. FxPro GoldOne';return}
+    const ex=a.find(o=>o.name.toLowerCase()===name.toLowerCase());
+    const base=S;
+    const o={k:ex?ex.k:'MY:'+Date.now().toString(36),name,cu:base.cu,bu:base.bu,p:v('f-en')>0?v('f-en'):base.p,d:base.d,dp:base.dp,ns:base.ns,nl:base.nl,
+      c:v('f-con'),q:$('f-q').value,u:v('f-u'),min:v('f-min'),st:v('f-step'),sp:v('f-sp')||0,vpl:v('f-vpl')>0?v('f-vpl'):0,cur:$('f-cur').value};
+    if(!(o.c>0&&o.u>0&&o.min>0&&o.st>0)){alert('Lengkapi ukuran kontrak, satuan jarak, lot minimum, dan kelipatan lot dulu.');return}
+    const b=a.filter(x=>x.k!==o.k);b.push(o);
+    if(!putMy(b)){alert('Gagal menyimpan: penyimpanan browser penuh atau diblokir.');return}
+    addMy();$('f-ins').innerHTML=optionsFor(m);$('f-ins').value=o.k;labels();calc();
+    const t=document.getElementById('toast');if(t){t.textContent=ex?'Instrumen diperbarui':'Tersimpan di Instrumen saya';t.hidden=false;setTimeout(()=>{t.hidden=true},2200)}
+    return;
+  }
   const ac=ev.target.closest('[data-act]');
   if(ac){const S=SI();if(m==='cfd'){$('f-sp').value=w(ac.dataset.act==='news'?S.ns:S.sp,4);$('f-slip').value=ac.dataset.act==='news'?w(S.nl,4):'0'}else{$('f-slip').value=ac.dataset.act==='news'?w(S.nl,4):'0'}calc()}
 });
 form.addEventListener('submit',ev=>ev.preventDefault());
 form.addEventListener('input',ev=>{if(ev.target.id==='f-ins')return;if(['f-u','f-con','f-min','f-step','f-q'].includes(ev.target.id))labels();calc()});
-$('f-ins').addEventListener('change',()=>{applyPreset();labels();calc()});
+$('f-ins').addEventListener('change',()=>{applyPreset();segsync();labels();calc()});
 $('f-q').addEventListener('change',()=>{labels();calc()});
 bar.addEventListener('click',ev=>{if(ev.target.closest('[data-res]'))$('out').scrollIntoView({behavior:'smooth',block:'start'})});
 new ResizeObserver(()=>drawLad()).observe(lad);
@@ -1088,6 +1122,8 @@ document.addEventListener('click',ev=>{
   const t=ev.target.closest('[data-to]');
   if(t){show('peta');try{history.replaceState(null,'','#peta')}catch(e){}const el=$(t.dataset.to);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}
 });
+window.MR_reloadMy=()=>{addMy();const cv=$('f-ins').value;$('f-ins').innerHTML=optionsFor(m);if(INS[m][cv])$('f-ins').value=cv;labels()};
+window.MR_myNames=()=>loadMy().map(o=>o.name);
 write();
 route();
 }
@@ -1171,10 +1207,11 @@ document.addEventListener('click',e=>{
 /* ---------- Jurnal ---------- */
 const jf=$('jf');
 $('j-news').innerHTML='<option value="">Tanpa news</option>'+RL.map(r=>`<option value="${r.id}">${esc(r.s)}</option>`).join('')+'<option value="lain">Rilis lain</option>';
-const JFd=['j-date','j-ins','j-dir','j-news','j-lot','j-en','j-ex','j-sl','j-tp','j-risk','j-pl','j-plan','j-emo','j-note'];
-const KEYS={'j-date':'date','j-ins':'ins','j-dir':'dir','j-news':'news','j-lot':'lot','j-en':'en','j-ex':'ex','j-sl':'sl','j-tp':'tp','j-risk':'risk','j-pl':'pl','j-plan':'plan','j-emo':'emo','j-note':'note'};
+const JFd=['j-date','j-acc','j-ins','j-dir','j-news','j-lot','j-en','j-ex','j-sl','j-tp','j-risk','j-pl','j-plan','j-emo','j-note'];
+const KEYS={'j-acc':'acc','j-date':'date','j-ins':'ins','j-dir':'dir','j-news':'news','j-lot':'lot','j-en':'en','j-ex':'ex','j-sl':'sl','j-tp':'tp','j-risk':'risk','j-pl':'pl','j-plan':'plan','j-emo':'emo','j-note':'note'};
 const NUMK=['lot','en','ex','sl','tp','risk','pl'];
-const fillJ=o=>{JFd.forEach(id=>{const k=KEYS[id],v=o?o[k]:'';$(id).value=v==null||v===''?'':NUMK.includes(k)?w(v,6):v});if(!$('j-date').value)$('j-date').value=today();syncSeg(jf,'data-j');$('j-ft').textContent=editJ?'Edit trade':'Catat trade';$('j-cancel').textContent=editJ?'Batal edit':'Kosongkan';$('j-msg').textContent=''};
+const lastAcc=()=>{try{return localStorage.getItem('mr-last-acc')||''}catch(e){return ''}};
+const fillJ=o=>{JFd.forEach(id=>{const k=KEYS[id],v=o?o[k]:'';$(id).value=v==null||v===''?'':NUMK.includes(k)?w(v,6):v});if(!o||(o.acc===undefined&&!o.id))$('j-acc').value=lastAcc();if(!$('j-date').value)$('j-date').value=today();syncSeg(jf,'data-j');$('j-ft').textContent=editJ?'Edit trade':'Catat trade';$('j-cancel').textContent=editJ?'Batal edit':'Kosongkan';$('j-msg').textContent=''};
 segs(jf,'data-j',()=>{});
 jf.addEventListener('submit',e=>e.preventDefault());
 const stats=()=>{
@@ -1193,6 +1230,19 @@ const curve=()=>{
   const last=pts[pts.length-1];
   el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Kurva hasil kumulatif, akhir ${sm(last)}"><line class="cz" x1="${pl}" x2="${W-pr}" y1="${y(0)}" y2="${y(0)}"/><polyline class="cl" points="${pts.map((v,i)=>x(i).toFixed(1)+','+y(v).toFixed(1)).join(' ')}"/><circle class="cd" cx="${x(pts.length-1)}" cy="${y(last)}" r="4"/><text class="ct" x="${W-pr}" y="${Math.max(12,y(last)-8)}" text-anchor="end">${sm(last)}</text><text class="ct" x="${pl}" y="${H-3}">${esc(fdate(l[0].date))}</text><text class="ct" x="${W-pr}" y="${H-3}" text-anchor="end">${l.length} trade</text></svg>`;
 };
+const grpT=(el,key,label,empty)=>{
+  if(!J.length){$(el).innerHTML='<p class="empty">Belum ada data.</p>';return}
+  const g={};J.forEach(t=>{const k=t[key]||'';(g[k]=g[k]||[]).push(t)});
+  const rows=Object.keys(g).map(k=>{const l=g[k],p=l.reduce((a,t)=>a+t.pl,0);return {k,n:l.length,w:l.filter(t=>t.pl>0).length/l.length,p}}).sort((a,b)=>b.p-a.p);
+  $(el).innerHTML=`<table class="scn"><tbody>${rows.map(r=>`<tr><td>${esc(r.k?label(r.k):empty)}<br><span class="jm">${r.n} trade · menang ${fmt(r.w*100,0)}%</span></td><td class="n${r.p<0?' neg':''}">${sm(r.p)}</td></tr>`).join('')}</tbody></table>`;
+};
+const lists=()=>{
+  const uniq=a=>[...new Set(a.filter(Boolean))];
+  const ins=uniq((window.MR_myNames?window.MR_myNames():[]).concat(J.map(t=>t.ins)).concat(['XAUUSD','GoldOne','GOLD_mini','XAGUSD','EURUSD','GBPUSD','USDJPY','BTCUSDT']));
+  const acc=uniq(J.map(t=>t.acc).concat(['FxPro cent','HFM','VT Markets']));
+  $('j-insl').innerHTML=ins.map(x=>`<option value="${esc(x)}">`).join('');
+  $('j-accl').innerHTML=acc.map(x=>`<option value="${esc(x)}">`).join('');
+};
 const newsT=()=>{
   if(!J.length){$('j-news-t').innerHTML='<p class="empty">Belum ada data.</p>';return}
   const g={};J.forEach(t=>{const k=t.news||'';(g[k]=g[k]||[]).push(t)});
@@ -1201,10 +1251,10 @@ const newsT=()=>{
 };
 const listJ=()=>{
   const l=sorted().reverse();
-  $('j-list').innerHTML=l.length?l.map(t=>{const R=t.risk>0?` · ${t.pl/t.risk>0?'+':''}${fmt(t.pl/t.risk,2)}R`:'';const meta=[relS(t.news||''),t.emo,t.plan==='ya'?'sesuai rencana':t.plan==='tidak'?'melanggar rencana':''].filter(Boolean).join(' · ');
+  $('j-list').innerHTML=l.length?l.map(t=>{const R=t.risk>0?` · ${t.pl/t.risk>0?'+':''}${fmt(t.pl/t.risk,2)}R`:'';const meta=[t.acc,relS(t.news||''),t.emo,t.plan==='ya'?'sesuai rencana':t.plan==='tidak'?'melanggar rencana':''].filter(Boolean).join(' · ');
     return `<div class="jrow"><div class="jh"><span>${esc(fdate(t.date))} · ${esc(t.ins||'—')} ${t.dir==='buy'?'Buy':t.dir==='sell'?'Sell':''} ${t.lot!=null?esc(w(t.lot,4)):''}</span><span class="${t.pl<0?'neg':''}">${sm(t.pl)}${R}</span></div><div class="jm">${esc(meta)}${t.en!=null?' · entry '+esc(w(t.en,5)):''}${t.ex!=null?' → '+esc(w(t.ex,5)):''}</div>${t.note?`<p class="jn">${esc(t.note)}</p>`:''}<div class="ja"><button type="button" data-jedit="${t.id}">Edit</button><button type="button" data-jdel="${t.id}">Hapus</button></div></div>`}).join(''):'<p class="empty">Belum ada trade. Catat posisi pertama di formulir, atau tekan "Catat posisi ini ke jurnal" di Kalkulator Lot.</p>';
 };
-const renderJ=()=>{stats();curve();newsT();listJ()};
+const renderJ=()=>{stats();curve();newsT();grpT('j-acc-t','acc',x=>x,'Tanpa akun');listJ();lists()};
 const dl=(name,text,type)=>{const b=new Blob([text],{type});const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)};
 const csvq=v=>{const s=v==null?'':String(v);return /[;"\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
 document.addEventListener('click',e=>{
@@ -1216,13 +1266,13 @@ document.addEventListener('click',e=>{
       NUMK.forEach(key=>{if(o[key]!=null&&!isFinite(o[key]))o[key]=null});
       if(!o.date){$('j-msg').textContent='Isi tanggal trade.';return}
       if(o.pl==null){$('j-msg').textContent='Isi hasil P/L (minus untuk rugi).';return}
-      o.ins=o.ins.toUpperCase();
+      try{localStorage.setItem('mr-last-acc',o.acc)}catch(e){}
       if(editJ){const i=J.findIndex(t=>t.id===editJ);o.id=editJ;o.ts=i>=0?J[i].ts:Date.now();if(i>=0)J[i]=o;else J.push(o)}else{o.id=uid();o.ts=Date.now();J.push(o)}
       toast(put(KJ,J)?(editJ?'Perubahan tersimpan':'Trade tercatat'):'Gagal menyimpan: penyimpanan browser penuh atau diblokir');
       editJ=null;fillJ(null);renderJ();
     }else if(k==='clear'){editJ=null;fillJ(null)}
-    else if(k==='json'){dl(`meja-riset-cadangan-${today()}.json`,JSON.stringify({app:'meja-riset',versi:1,dibuat:new Date().toISOString(),jurnal:J,rencana:PL},null,1),'application/json')}
-    else if(k==='csv'){const H=['Tanggal','Instrumen','Arah','Lot','Entry','Keluar','SL','TP','Risiko','Hasil','R','Rilis','Sesuai rencana','Emosi','Catatan'];const rows=sorted().map(t=>[t.date,t.ins,t.dir,w(t.lot,6),w(t.en,6),w(t.ex,6),w(t.sl,6),w(t.tp,6),w(t.risk,2),w(t.pl,2),t.risk>0?w(t.pl/t.risk,2):'',relS(t.news||''),t.plan,t.emo,t.note].map(csvq).join(';'));dl(`meja-riset-jurnal-${today()}.csv`,'﻿'+[H.join(';')].concat(rows).join('\r\n'),'text/csv')}
+    else if(k==='json'){dl(`meja-riset-cadangan-${today()}.json`,JSON.stringify({app:'meja-riset',versi:2,dibuat:new Date().toISOString(),jurnal:J,rencana:PL,instrumen:(()=>{try{return JSON.parse(localStorage.getItem('mr-instr-v1')||'[]')}catch(e){return []}})()},null,1),'application/json')}
+    else if(k==='csv'){const H=['Tanggal','Akun','Instrumen','Arah','Lot','Entry','Keluar','SL','TP','Risiko','Hasil','R','Rilis','Sesuai rencana','Emosi','Catatan'];const rows=sorted().map(t=>[t.date,t.acc,t.ins,t.dir,w(t.lot,6),w(t.en,6),w(t.ex,6),w(t.sl,6),w(t.tp,6),w(t.risk,2),w(t.pl,2),t.risk>0?w(t.pl/t.risk,2):'',relS(t.news||''),t.plan,t.emo,t.note].map(csvq).join(';'));dl(`meja-riset-jurnal-${today()}.csv`,'﻿'+[H.join(';')].concat(rows).join('\r\n'),'text/csv')}
     return;
   }
   const ed=e.target.closest('[data-jedit]');
@@ -1238,8 +1288,9 @@ $('j-imp').addEventListener('change',ev=>{
       const d=JSON.parse(rd.result);if(!d||!Array.isArray(d.jurnal))throw 0;
       const mj=new Map(J.map(t=>[t.id,t]));d.jurnal.forEach(t=>{if(t&&t.id&&typeof t.pl==='number')mj.set(t.id,t)});
       const mp=new Map(PL.map(p=>[p.id,p]));(Array.isArray(d.rencana)?d.rencana:[]).forEach(p=>{if(p&&p.id)mp.set(p.id,p)});
+      let ni=0;if(Array.isArray(d.instrumen)&&d.instrumen.length){const cur=loadA('mr-instr-v1'),mi=new Map(cur.map(o=>[o.k,o]));d.instrumen.forEach(o=>{if(o&&o.k&&o.name)mi.set(o.k,o)});ni=mi.size-cur.length;put('mr-instr-v1',[...mi.values()]);if(window.MR_reloadMy)window.MR_reloadMy()}
       const nj=mj.size-J.length,np=mp.size-PL.length;J=[...mj.values()];PL=[...mp.values()];put(KJ,J);put(KP,PL);renderJ();renderPL();
-      toast(`Impor selesai: ${nj} trade dan ${np} rencana baru`);
+      toast(`Impor selesai: ${nj} trade, ${np} rencana, ${ni} instrumen baru`);
     }catch(e){toast('File ini bukan cadangan Meja Riset')}
     ev.target.value='';
   };
