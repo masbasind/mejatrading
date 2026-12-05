@@ -1,0 +1,1267 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Meja Riset</title>
+<meta name="description" content="Peta data ekonomi AS, kalkulator lot, rencana news, dan jurnal trading pribadi.">
+<meta name="theme-color" content="#dff1f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#06222e" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Meja Riset">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a research desk for a gold trader, two pages
+   IDEA a transit map of the monthly US data cycle, plus a trading-desk position sizer that draws the trade as a price ladder
+   PICTURE page 1: flow map of nine releases; page 2: live price ladder of entry, SL, TPs and stop-out
+   COLOUR ice #dff1f7 ground, ink #06222e, hot pink for the selected path, gold, sell and loss; white panels
+   TYPE Space Grotesk 600 display + Inter text
+   LAYOUT laptop: left sidebar, content right; phone: sticky top tabs, stacked content, slim result bar at the bottom of the calculator */
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#e3f3f8);--mut:light-dark(#36525e,#a3c2ce);--pan:light-dark(#ffffff,#0c3444);--zone:light-dark(#cbe6f0,#0a2c3a);--line:light-dark(#8fb8c7,#3f7891);--pink:light-dark(#d9105c,#ff5a9a);--on:light-dark(#ffffff,#06222e)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:30}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;margin:0;font-weight:600}
+button{font-family:inherit}
+.app{min-height:100vh}
+@media(min-width:1000px){.app{display:grid;grid-template-columns:248px minmax(0,1fr)}}
+.side{display:none}
+@media(min-width:1000px){.side{display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh;overflow:auto;padding:28px 16px;border-right:1px solid var(--line)}}
+.brand{font:600 18px "Space Grotesk",sans-serif;padding:0 12px 16px}
+.nv{display:block;width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:10px 12px;color:var(--ink);cursor:pointer;font:600 16px "Space Grotesk",sans-serif}
+.nv span{display:block;font:400 14px Inter,sans-serif;color:var(--mut)}
+.nv:hover{background:color-mix(in srgb,var(--pan) 55%,transparent)}
+.nv[aria-current=page]{background:var(--pan);box-shadow:inset 3px 0 0 var(--pink)}
+.subnav{display:grid;margin:4px 0 12px 14px;border-left:1px solid var(--line)}
+.subnav button{background:none;border:0;text-align:left;padding:6px 12px;font:15px Inter,sans-serif;color:var(--mut);cursor:pointer;min-height:36px}
+.subnav button:hover{color:var(--ink)}
+.topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--bg);border-bottom:1px solid var(--line);padding-block:8px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+@media(min-width:1000px){.topbar{display:none}}
+.topbar .brand{padding:0;font-size:16px}
+.tabs{display:flex;background:var(--zone);border-radius:999px;padding:3px}
+.tabs button{border:0;background:none;border-radius:999px;padding:8px 14px;min-height:40px;font:500 14px Inter,sans-serif;color:var(--ink);cursor:pointer;white-space:nowrap}
+.tabs button[aria-current=page]{background:var(--ink);color:var(--bg)}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.top{display:grid;gap:16px 40px;align-items:end;margin-bottom:22px}
+@media(min-width:900px){.top{grid-template-columns:1fr minmax(0,340px)}}
+h1{font-size:clamp(34px,4.6vw,52px);line-height:1.05}
+.lede{font-size:17px;color:var(--mut);max-width:64ch;margin:12px 0 0}
+.tz{font-size:15px;color:var(--mut);border-left:3px solid var(--pink);padding-left:12px;margin:0}
+.tz b{color:var(--ink)}
+#map{position:relative;height:420px}
+#map svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.zn{fill:var(--zone)}
+.stl{font:500 14px Inter,sans-serif;fill:var(--mut)}
+.chev{font:600 18px "Space Grotesk",sans-serif;fill:var(--pink)}
+.ed{fill:none;stroke:var(--line);stroke-width:1.6}
+.ed.rel{stroke:var(--pink);stroke-width:2.6}
+.ah{fill:var(--line)}
+.ah2{fill:var(--pink)}
+.nd{cursor:pointer}
+.nd rect{fill:var(--pan);stroke:var(--line);stroke-width:1.5}
+.nd:hover rect{stroke:var(--ink)}
+.nd:focus{outline:none}
+.nd:focus-visible rect{stroke:var(--pink);stroke-width:3}
+.nd .t{font:600 14px "Space Grotesk",sans-serif;fill:var(--ink)}
+.nd .s{font:13px Inter,sans-serif;fill:var(--mut)}
+.nd.rel rect{stroke:var(--pink);stroke-width:2.6}
+.nd.on rect{fill:var(--pink);stroke:var(--pink)}
+.nd.on .t,.nd.on .s{fill:var(--on)}
+.nd.mk rect{fill:var(--ink);stroke:var(--ink)}
+.nd.mk .t,.nd.mk .s{fill:var(--bg)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chip{font:500 15px Inter,sans-serif;padding:9px 15px;min-height:44px;border-radius:999px;border:1.5px solid var(--line);background:var(--pan);color:var(--ink);cursor:pointer}
+.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--pink);border-color:var(--pink);color:var(--on)}
+.dhead{display:grid;gap:20px 40px;margin-top:32px}
+@media(min-width:900px){.dhead{grid-template-columns:1fr minmax(0,400px)}}
+.dcat{font:600 15px Inter,sans-serif;color:var(--pink)}
+.dhead h2{font-size:clamp(26px,3vw,36px);line-height:1.1;margin:4px 0 10px}
+.what{margin:0;font-size:17px;max-width:62ch}
+.facts{margin:0;display:grid;grid-template-columns:auto 1fr;gap:8px 16px;font-size:15px;background:var(--pan);border-radius:12px;padding:16px 18px;align-self:start}
+.facts dt{color:var(--mut)}
+.facts dd{margin:0}
+.imp{color:var(--pink);letter-spacing:2px}
+.g3{display:grid;gap:16px;margin-top:16px}
+@media(min-width:640px){.g3{grid-template-columns:repeat(2,minmax(0,1fr))}.g3>:last-child{grid-column:1/-1}}
+@media(min-width:1100px){.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g3>:last-child{grid-column:auto}}
+.card{background:var(--pan);border-radius:12px;padding:18px}
+.card h3{font-size:18px;margin-bottom:12px}
+.card ul{margin:0;padding:0;list-style:none;display:grid;gap:12px}
+.card li b{display:block;font-weight:600}
+.card li span{color:var(--mut);font-size:15px}
+.card ul.dots{list-style:disc;padding-left:20px;gap:8px;font-size:15px}
+.scroll{overflow-x:auto}
+.rx{width:100%;border-collapse:collapse;font-size:15px}
+.rx th,.rx td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.rx th{font-weight:500;color:var(--mut)}
+.rx td.a{text-align:center;font:600 19px "Space Grotesk",sans-serif;white-space:nowrap}
+.rx .g{color:var(--pink)}
+.tag{display:inline-block;font:600 13px Inter,sans-serif;padding:1px 8px;border-radius:6px;background:var(--zone);margin-bottom:4px}
+.note{margin:12px 0 0;font-size:15px;color:var(--mut)}
+.rl{margin:0 0 6px;font-size:14px;color:var(--mut)}
+.rl+.minis{margin-bottom:14px}
+.minis{display:grid;gap:6px}
+.mini{text-align:left;font-size:15px;padding:8px 12px;min-height:44px;border-radius:8px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.mini:hover{border-color:var(--pink)}
+.mini b{font-family:"Space Grotesk",sans-serif;margin-right:6px}
+.none{font-size:15px;color:var(--mut)}
+.sec h2{font-size:clamp(26px,3vw,34px);line-height:1.1}
+.sec .sub{margin:8px 0 0;color:var(--mut);font-size:17px;max-width:64ch}
+.tl{display:grid;gap:6px;margin-top:22px}
+.tr{display:grid;grid-template-columns:8.5em 1fr;gap:12px;align-items:center}
+.tr button{background:none;border:0;padding:6px 0;text-align:left;font:500 15px Inter,sans-serif;color:var(--ink);cursor:pointer;min-height:36px}
+.tr button:focus-visible{outline:2px solid var(--pink)}
+.tr.on button{color:var(--pink);font-weight:600}
+.trk{position:relative;height:26px;background:var(--zone);border-radius:6px}
+.seg{position:absolute;top:4px;bottom:4px;background:var(--ink);border-radius:4px}
+.tr.on .seg{background:var(--pink)}
+.hatch{position:absolute;inset:4px;border-radius:4px;background:repeating-linear-gradient(135deg,var(--line) 0 2px,transparent 2px 8px)}
+.tr.on .hatch{background:repeating-linear-gradient(135deg,var(--pink) 0 2px,transparent 2px 8px)}
+.ax{position:relative;height:22px;margin-left:calc(8.5em + 12px);font-size:13px;color:var(--mut)}
+.ax span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.tlnote{margin:10px 0 0;font-size:15px;color:var(--mut)}
+.inv{background:var(--ink);color:var(--bg)}
+.inv .sub{color:color-mix(in srgb,var(--bg) 78%,var(--ink))}
+.chain{display:grid;gap:30px;margin-top:24px}
+@media(min-width:900px){.chain{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.step{background:color-mix(in srgb,var(--bg) 9%,var(--ink));border-radius:12px;padding:18px;position:relative}
+.step h3{font-size:20px;margin-bottom:6px}
+.step p{margin:0;font-size:15px}
+.step:not(:last-child)::after{content:"→";position:absolute;right:-24px;top:50%;transform:translateY(-50%);font:600 22px "Space Grotesk",sans-serif;color:var(--pink)}
+@media(max-width:899px){.step:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-29px;transform:translateX(-50%)}}
+.step.gold{background:var(--pink);color:var(--on)}
+.inv h3.mh{font-size:20px;margin-top:40px}
+.mods{display:grid;gap:20px 28px;margin-top:16px}
+@media(min-width:600px){.mods{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:900px){.mods{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.mod{border-top:2px solid var(--bg);padding-top:10px}
+.mod h3{font-size:17px}
+.mod p{margin:4px 0 0;font-size:15px;color:color-mix(in srgb,var(--bg) 80%,var(--ink))}
+.reg{display:grid;gap:16px;margin-top:22px}
+@media(min-width:900px){.reg{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.rg{background:var(--pan);border-radius:12px;padding:20px}
+.rg.now{box-shadow:inset 0 0 0 2.5px var(--pink)}
+.rg h3{font-size:20px}
+.rg p{margin:8px 0 0;font-size:15px}
+.rg .k{color:var(--mut)}
+.pill{display:inline-block;font:600 13px Inter,sans-serif;padding:2px 10px;border-radius:999px;background:var(--pink);color:var(--on);margin-bottom:8px}
+.calc{display:grid;gap:20px;margin-top:22px}
+@media(min-width:860px){.calc{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}}
+.ctl{background:var(--pan);border-radius:12px;padding:20px;display:grid;gap:16px;align-content:start}
+.ctl label{font:500 15px Inter,sans-serif;display:grid;gap:6px}
+.ctl select,.ctl input{font:16px Inter,sans-serif;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px;width:100%}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pl{font-size:14px;color:var(--mut);margin:0 0 6px}
+.pres{display:flex;flex-wrap:wrap;gap:6px}
+.pres button,.qk button{font:500 14px Inter,sans-serif;padding:7px 12px;min-height:40px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.pres button:hover,.qk button:hover{border-color:var(--pink)}
+.res{background:var(--ink);color:var(--bg);border-radius:12px;padding:22px}
+.zv{font:600 clamp(44px,6vw,64px)/1 "Space Grotesk",sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.zl{font:600 20px "Space Grotesk",sans-serif;margin-top:8px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
+.tile{background:color-mix(in srgb,var(--bg) 12%,var(--ink));border-radius:10px;padding:12px}
+.tile .n{font-size:14px}
+.tile .ar{font:600 30px/1.2 "Space Grotesk",sans-serif}
+.bar{height:6px;border-radius:3px;background:color-mix(in srgb,var(--bg) 25%,var(--ink));margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--bg)}
+.tile.gold{background:var(--pink);color:var(--on)}
+.tile.gold .bar{background:color-mix(in srgb,var(--on) 30%,var(--pink))}
+.tile.gold .bar i{background:var(--on)}
+.res p{margin:0 0 8px;font-size:15px}
+.golot{margin-top:14px}
+.golot button,.lnk{background:none;border:0;padding:0;color:var(--pink);font:600 15px Inter,sans-serif;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.foot{font-size:14px;color:var(--mut)}
+.foot p{margin:0 0 6px;max-width:90ch}
+.lc{display:grid;gap:20px}
+@media(min-width:900px){.lc{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.out{position:sticky;top:20px}}
+.fm{display:grid;gap:16px}
+.fs{background:var(--pan);border-radius:12px;padding:18px;display:grid;gap:14px}
+.fs h3{font-size:18px}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end}
+@media(max-width:520px){.row3{grid-template-columns:1fr}}
+.fl{display:grid;gap:6px;font:500 15px Inter,sans-serif}
+.fl small{font-weight:400;color:var(--mut);font-size:13px}
+.fs input,.fs select{font:16px Inter,sans-serif;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px;width:100%}
+.fs input:focus,.fs select:focus{outline:2px solid var(--pink);outline-offset:1px}
+.sg{display:flex;background:var(--zone);border-radius:10px;padding:3px;gap:3px}
+.sg button{flex:1;border:0;background:none;border-radius:8px;padding:8px 8px;min-height:40px;font:500 15px Inter,sans-serif;color:var(--ink);cursor:pointer;white-space:nowrap}
+.sg button[aria-pressed=true]{background:var(--pan);box-shadow:0 0 0 1.5px var(--ink)}
+.sg.dir button[data-v=buy][aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.sg.dir button[data-v=sell][aria-pressed=true]{background:var(--pink);color:var(--on);box-shadow:none}
+.sg.big2 button{font-size:16px;min-height:46px}
+.qk{display:flex;flex-wrap:wrap;gap:6px}
+.tpr{display:grid;grid-template-columns:minmax(0,1fr) 6.5em;gap:10px;align-items:end}
+details.spec summary{cursor:pointer;font:500 15px Inter,sans-serif;color:var(--ink);min-height:40px;display:flex;align-items:center}
+details.spec[open]{display:grid;gap:12px}
+.hint{font-size:14px;color:var(--mut);margin:0}
+#v-lot[data-m=cfd] .k-only{display:none}
+#v-lot[data-m=kr] .c-only{display:none}
+.out{display:grid;gap:14px}
+#o-top{display:grid;gap:10px}
+.big{background:var(--ink);color:var(--bg);border-radius:12px;padding:20px}
+.big .lbl{font-size:15px}
+.big .val{font:600 clamp(40px,5.5vw,60px)/1.05 "Space Grotesk",sans-serif;letter-spacing:-.02em;overflow-wrap:anywhere}
+.big .rk{margin-top:8px;font-size:16px}
+.big .raw{margin-top:4px;font-size:14px;color:color-mix(in srgb,var(--bg) 78%,var(--ink))}
+.mets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.met{background:var(--pan);border-radius:10px;padding:12px 14px}
+.met .n{font-size:14px;color:var(--mut)}
+.met .v{font:600 19px "Space Grotesk",sans-serif;overflow-wrap:anywhere}
+.warn{background:color-mix(in srgb,var(--pink) 12%,var(--pan));border-left:4px solid var(--pink);border-radius:8px;padding:12px 14px;font-size:15px}
+.warn ul{margin:0;padding-left:18px;display:grid;gap:4px}
+.lw{background:var(--pan);border-radius:12px;padding:14px 14px 12px}
+.lh{font:600 16px "Space Grotesk",sans-serif;margin-bottom:6px}
+#lad{position:relative;height:300px}
+#lad svg{position:absolute;inset:0;width:100%;height:100%}
+.lz{fill:color-mix(in srgb,var(--pink) 16%,transparent)}
+.pz{fill:color-mix(in srgb,var(--ink) 8%,transparent)}
+.ll{stroke:var(--ink);stroke-width:1.5}
+.ll.sl{stroke:var(--pink);stroke-width:2}
+.ll.en{stroke-width:2.6}
+.ll.dash{stroke-dasharray:5 4}
+.lt{font:500 13px Inter,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--pan);stroke-width:4px}
+.lt.b{font-weight:600}
+.lt.neg{fill:var(--pink)}
+.scn{width:100%;border-collapse:collapse;font-size:15px;background:var(--pan);border-radius:12px;overflow:hidden}
+.scn td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.scn tr:last-child td{border-bottom:0}
+.scn td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600}
+.scn td.p{text-align:right;white-space:nowrap;color:var(--mut);font-variant-numeric:tabular-nums}
+.neg{color:var(--pink)}
+.how{display:grid;gap:16px;margin-top:22px}
+@media(min-width:900px){.how{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.how .card p{margin:0 0 8px;font-size:15px}
+.fx{font:500 15px "Space Grotesk",sans-serif;background:var(--zone);border-radius:8px;padding:10px 12px;margin:0 0 10px}
+#lotbar{display:none}
+@media(max-width:899px){body.onlot #lotbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:25;gap:12px;align-items:center;justify-content:space-between;background:var(--ink);color:var(--bg);padding-top:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}body.onlot{padding-bottom:76px}}
+#lotbar b{font:600 20px "Space Grotesk",sans-serif;display:block;line-height:1.2}
+#lotbar span{font-size:14px}
+#lotbar button{border:0;border-radius:999px;background:var(--pink);color:var(--on);font:600 15px Inter,sans-serif;padding:10px 18px;min-height:44px;cursor:pointer}
+@media(max-width:600px){.tr,.ax{grid-template-columns:6.5em 1fr}.ax{margin-left:calc(6.5em + 12px)}.rx td.a{font-size:17px}}
+@media(prefers-reduced-motion:no-preference){.nd rect,.ed{transition:stroke .2s,fill .2s}}
+@media(max-width:440px){.topbar .brand{display:none}.topbar{justify-content:center}.tabs button{padding:8px 11px}}
+.fs textarea{font:16px/1.45 Inter,sans-serif;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%;min-height:84px;resize:vertical}
+.fs textarea:focus{outline:2px solid var(--pink);outline-offset:1px}
+.sg.wr{flex-wrap:wrap}.sg.wr button{flex:1 1 auto;padding-inline:6px}
+.ck{display:flex;gap:12px;align-items:flex-start;padding:7px 0;font:15px/1.45 Inter,sans-serif;cursor:pointer}
+.fs .ck input{width:22px;height:22px;min-height:0;padding:0;margin:0;flex:none;accent-color:var(--pink)}
+.big .val.sm{font-size:clamp(34px,5vw,48px)}
+.plist,.jlist{display:grid}
+.pi,.jrow{border-top:1px solid var(--line);padding:10px 0;display:grid;gap:3px}
+.pi:first-child,.jrow:first-child{border-top:0}
+.pi button.op{background:none;border:0;padding:0;text-align:left;color:var(--ink);cursor:pointer;font:600 15px Inter,sans-serif;min-height:32px}
+.pi button.op span,.jm{display:block;font:400 14px Inter,sans-serif;color:var(--mut)}
+.pi.on button.op{color:var(--pink)}
+.jh{display:flex;justify-content:space-between;gap:10px;font-weight:600;font-variant-numeric:tabular-nums}
+.jn{font-size:15px;margin:2px 0 0;overflow-wrap:anywhere}
+.ja{display:flex;gap:18px;margin-top:2px}
+.ja button,.pi .del{background:none;border:0;padding:4px 0;color:var(--mut);font:500 14px Inter,sans-serif;cursor:pointer;text-decoration:underline;text-underline-offset:3px;min-height:32px;justify-self:start}
+.ja button:hover,.pi .del:hover{color:var(--pink)}
+.jst{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:760px){.jst{grid-template-columns:repeat(4,minmax(0,1fr))}}
+#j-curve{position:relative;height:170px}
+#j-curve svg{position:absolute;inset:0;width:100%;height:100%}
+.cz{stroke:var(--line);stroke-dasharray:4 4}
+.cl{fill:none;stroke:var(--ink);stroke-width:2}
+.cd{fill:var(--pink)}
+.ct{font:500 13px Inter,sans-serif;fill:var(--mut)}
+.filebtn{display:inline-flex;align-items:center;font:500 14px Inter,sans-serif;padding:7px 12px;min-height:40px;border-radius:999px;border:1.5px solid var(--line);color:var(--ink);cursor:pointer}
+.filebtn:hover{border-color:var(--pink)}
+.qk .pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.msg{font-size:15px;color:var(--pink);margin:0;min-height:1.2em}
+.empty{color:var(--mut);font-size:15px;margin:4px 0}
+#toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--pink);color:var(--on);padding:10px 18px;border-radius:999px;font:600 15px Inter,sans-serif;z-index:40;box-shadow:0 6px 20px rgb(0 0 0/.2)}
+.mt{margin-top:20px}
+</style>
+</head>
+<body>
+
+<div class="app">
+<aside class="side" aria-label="Navigasi">
+  <div class="brand">Meja Riset</div>
+  <button class="nv" data-go="peta">Peta Data Ekonomi<span>9 rilis & reaksi pasar</span></button>
+  <div class="subnav">
+    <button data-to="peta-top">Peta & detail rilis</button>
+    <button data-to="kalender">Kalender sebulan</button>
+    <button data-to="transmisi">Rantai ke harga emas</button>
+    <button data-to="rezim">Rezim pasar</button>
+    <button data-to="kejutan">Kalkulator kejutan</button>
+  </div>
+  <button class="nv" data-go="lot">Kalkulator Lot<span>Forex, komoditas, kripto</span></button>
+  <button class="nv" data-go="cek">Rencana News<span>Skenario & aturan sebelum entry</span></button>
+  <button class="nv" data-go="jurnal">Jurnal<span>Catatan & statistik trade</span></button>
+</aside>
+<main>
+<div class="topbar">
+  <div class="brand">Meja Riset</div>
+  <div class="tabs"><button data-go="peta">Peta</button><button data-go="lot">Lot</button><button data-go="cek">Rencana</button><button data-go="jurnal">Jurnal</button></div>
+</div>
+
+<div id="v-peta">
+<section class="band" id="peta-top"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Peta Data Ekonomi AS</h1>
+      <p class="lede">Sembilan rilis yang menggerakkan dolar dan emas: data apa yang mempengaruhi angkanya, komponen yang wajib dilihat, dan cara pasar membacanya. Pilih satu rilis di peta.</p>
+    </div>
+    <p class="tz"><b>Jam WIB.</b> Angka pertama berlaku November–Maret (AS memakai EST), angka kedua Maret–November (EDT). Contoh ISM: 22:00 / 21:00 WIB.</p>
+  </div>
+  <div id="map"></div>
+  <div class="chips" id="chips" aria-label="Pilih rilis"></div>
+  <div id="det"></div>
+</div></section>
+
+<section class="band sec" id="kalender"><div class="wrap">
+  <h2>Kapan rilisnya dalam sebulan</h2>
+  <p class="sub">Sinyal awal datang di minggu pertama, inflasi di pertengahan bulan, PCE di akhir. Jendela tanggal ini perkiraan umum; tanggal pasti ada di kalender ekonomi.</p>
+  <div class="tl" id="tl"></div>
+  <div class="ax"><span style="left:0%">tgl 1</span><span style="left:22.6%">8</span><span style="left:45.2%">15</span><span style="left:67.7%">22</span><span style="left:90.3%">29</span></div>
+  <p class="tlnote">FOMC rapat 8 kali setahun, sekitar tiap 6 minggu. Rapat berikutnya 8–9 Desember 2026, keputusan Kamis 10 Desember pukul 02:00 WIB.</p>
+</div></section>
+
+<section class="band sec inv" id="transmisi"><div class="wrap">
+  <h2>Dari angka ke harga emas</h2>
+  <p class="sub">Setiap rilis menggerakkan emas lewat rantai yang sama. Kalau satu mata rantai tidak ikut bergerak, reaksi emas biasanya cepat memudar.</p>
+  <div class="chain">
+    <div class="step"><h3>Kejutan</h3><p>Aktual dikurangi konsensus. Pasar bergerak karena selisih, bukan karena angkanya bagus atau buruk.</p></div>
+    <div class="step"><h3>Ekspektasi Fed</h3><p>Peluang di CME FedWatch dan yield 2 tahun berubah. Ini mata rantai paling penting.</p></div>
+    <div class="step"><h3>Yield riil & dolar</h3><p>Yield 10 tahun dikurangi ekspektasi inflasi. Yield riil naik membuat memegang emas lebih mahal; dolar biasanya ikut naik.</p></div>
+    <div class="step gold"><h3>XAUUSD</h3><p>Emas bergerak berlawanan dengan yield riil dan dolar. Lonjakan pertama dalam hitungan detik; arah yang lebih jelas sering terlihat 15–30 menit kemudian.</p></div>
+  </div>
+  <h3 class="mh">Yang membuat reaksi berbeda dari teori</h3>
+  <div class="mods">
+    <div class="mod"><h3>Sudah dihargai?</h3><p>Kalau FedWatch sudah 95%, data yang mengonfirmasi hanya bergerak sedikit. Kejutan ke arah sebaliknya bergerak jauh lebih besar.</p></div>
+    <div class="mod"><h3>Komponen bertabrakan</h3><p>NFP lemah tetapi upah panas: pasar memilih komponen yang paling relevan dengan rezim Fed saat itu.</p></div>
+    <div class="mod"><h3>Revisi</h3><p>Revisi 2 bulan NFP atau ADP bisa lebih besar dari angka utama dan membalik cerita.</p></div>
+    <div class="mod"><h3>Posisi pasar</h3><p>Bila mayoritas trader berada di satu sisi (sentimen ritel, COT), gerakan melawan mereka dipercepat stop loss.</p></div>
+    <div class="mod"><h3>Rilis bersamaan</h3><p>ISM dan JOLTS di menit yang sama, atau CPI saat ada pidato Fed: sinyal bisa saling meniadakan.</p></div>
+    <div class="mod"><h3>Likuiditas</h3><p>Spread emas melebar beberapa dolar saat rilis. Jumat malam dan menjelang libur gerakan bisa liar.</p></div>
+  </div>
+</div></section>
+
+<section class="band sec" id="rezim"><div class="wrap">
+  <h2>Rilis mana yang paling penting tergantung rezim</h2>
+  <p class="sub">Data yang sama bisa menggerakkan pasar kuat di satu periode dan hampir diabaikan di periode lain. Tentukan dulu apa yang sedang dikhawatirkan Fed.</p>
+  <div class="reg">
+    <div class="rg now"><span class="pill">Sekarang · Des 2026</span><h3>Fed melawan inflasi</h3><p>Fed menaikkan bunga karena inflasi tinggi.</p><p><span class="k">Paling berpengaruh:</span> CPI, PCE, ISM Prices, upah per jam.</p><p><span class="k">Ciri:</span> data inflasi panas menekan emas lebih dalam daripada data kerja lemah mengangkatnya.</p></div>
+    <div class="rg"><h3>Fed khawatir pasar kerja</h3><p>Inflasi sudah dekat target dan Fed takut pengangguran naik.</p><p><span class="k">Paling berpengaruh:</span> NFP, pengangguran, initial claims.</p><p><span class="k">Ciri:</span> data kerja lemah memicu ekspektasi pemangkasan bunga, emas naik.</p></div>
+    <div class="rg"><h3>Takut resesi atau krisis</h3><p>Data buruk menjatuhkan saham dan investor mencari tempat aman.</p><p><span class="k">Paling berpengaruh:</span> claims, NFP, berita sektor keuangan.</p><p><span class="k">Ciri:</span> emas bisa naik bersama dolar sebagai aset aman; hubungan biasa dengan yield bisa putus.</p></div>
+  </div>
+</div></section>
+
+<section class="band sec" id="kejutan"><div class="wrap">
+  <h2>Kalkulator kejutan</h2>
+  <p class="sub">Masukkan angka aktual dan konsensus. Hasilnya diukur dalam σ, yaitu kelipatan ukuran kejutan yang biasa untuk data itu, lalu diterjemahkan ke arah teori USD, yield, dan emas.</p>
+  <div class="calc">
+    <div class="ctl">
+      <label for="cs">Data<select id="cs"></select></label>
+      <div class="two">
+        <label for="ca">Aktual<input id="ca" inputmode="decimal" autocomplete="off"></label>
+        <label for="cc">Konsensus<input id="cc" inputmode="decimal" autocomplete="off"></label>
+      </div>
+      <div><p class="pl">Contoh dari data minggu ini (1–4 Des 2026)</p><div class="pres" id="pres"></div></div>
+    </div>
+    <div class="res" id="res" aria-live="polite"></div>
+  </div>
+  <p class="golot">Arah sudah jelas? <button data-go="lot">Hitung ukuran posisinya di Kalkulator Lot</button></p>
+</div></section>
+
+<footer class="band foot"><div class="wrap">
+  <p>Ukuran kejutan tipikal (σ) di kalkulator adalah perkiraan kasar untuk latihan, bukan statistik resmi. Bobot komponen CPI dan PCE adalah angka pembulatan.</p>
+  <p>Materi belajar, bukan saran finansial. Selalu cek jadwal dan konsensus final di kalender ekonomi sebelum trading.</p>
+</div></footer>
+</div>
+
+<div id="v-lot" data-m="cfd" hidden>
+<section class="band"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Kalkulator Lot</h1>
+      <p class="lede">Tentukan ukuran posisi dari batas risiko, termasuk spread dan slippage saat rilis berita. Untuk forex, komoditas, dan kripto.</p>
+    </div>
+    <div class="sg big2" data-f="mode" aria-label="Jenis akun"><button type="button" data-v="cfd">Forex & Komoditas</button><button type="button" data-v="kr">Kripto Exchange</button></div>
+  </div>
+  <div class="lc">
+    <form class="fm" id="lf" novalidate>
+      <div class="fs">
+        <h3>Akun & risiko</h3>
+        <div class="fl c-only">Mata uang akun
+          <div class="sg" data-f="f-cur"><button type="button" data-v="USD">USD</button><button type="button" data-v="USC">USC (cent)</button><button type="button" data-v="IDR">IDR</button></div>
+          <small>Akun cent: saldo dalam sen dan 1,00 lot cent = 0,01 lot standar. Angka lot di sini langsung berlaku untuk akun cent.</small>
+        </div>
+        <input type="hidden" id="f-cur">
+        <div class="row2 k-only">
+          <div class="fl">Pasar<div class="sg" data-f="f-type"><button type="button" data-v="fut">Futures</button><button type="button" data-v="spot">Spot</button></div></div>
+          <div class="fl">Mata uang<div class="sg" data-f="f-kq"><button type="button" data-v="USDT">USDT</button><button type="button" data-v="IDR">IDR</button></div></div>
+        </div>
+        <input type="hidden" id="f-type"><input type="hidden" id="f-kq">
+        <div class="row2">
+          <label class="fl"><span id="l-bal">Saldo</span><input id="f-bal" inputmode="decimal" autocomplete="off"></label>
+          <label class="fl" id="w-idr">Kurs USD/IDR akun<input id="f-idr" inputmode="decimal" autocomplete="off"></label>
+        </div>
+        <small class="hint c-only" id="h-idr">Akun rupiah fixed rate: isi kurs tetap dari broker. Akun floating: isi kurs pasar hari ini.</small>
+        <div class="row2">
+          <div class="fl">Risiko dalam<div class="sg" data-f="f-rm"><button type="button" data-v="pct">% saldo</button><button type="button" data-v="amt">Nominal</button></div></div>
+          <label class="fl"><span id="l-rv">Risiko</span><input id="f-rv" inputmode="decimal" autocomplete="off"></label>
+        </div>
+        <input type="hidden" id="f-rm">
+      </div>
+
+      <div class="fs">
+        <h3>Instrumen</h3>
+        <label class="fl">Instrumen<select id="f-ins"></select></label>
+        <p class="hint" id="specsum"></p>
+        <label class="fl" id="w-ref"><span id="l-ref">Kurs konversi</span><input id="f-ref" inputmode="decimal" autocomplete="off"><small>Dipakai untuk mengubah nilai pip ke USD.</small></label>
+        <details class="spec"><summary>Ubah spesifikasi sesuai broker</summary>
+          <div class="row2 c-only">
+            <label class="fl">Ukuran kontrak (1 lot)<input id="f-con" inputmode="decimal" autocomplete="off"></label>
+            <label class="fl">Mata uang kuotasi<select id="f-q"><option>USD</option><option>JPY</option><option>CHF</option><option>CAD</option><option>GBP</option><option>EUR</option><option>AUD</option><option>NZD</option></select></label>
+          </div>
+          <label class="fl c-only">Satuan jarak<input id="f-u" inputmode="decimal" autocomplete="off"><small>0,0001 untuk forex umum, 0,01 untuk pair JPY, 1 untuk komoditas & kripto (jarak dalam harga).</small></label>
+          <div class="row2">
+            <label class="fl"><span id="l-min">Lot minimum</span><input id="f-min" inputmode="decimal" autocomplete="off"></label>
+            <label class="fl"><span id="l-step">Kelipatan lot</span><input id="f-step" inputmode="decimal" autocomplete="off"></label>
+          </div>
+          <p class="hint c-only">Di MT4/MT5: Market Watch → klik kanan simbol → Specification.</p>
+        </details>
+      </div>
+
+      <div class="fs">
+        <h3>Posisi</h3>
+        <div class="row2">
+          <div class="fl">Arah<div class="sg dir" data-f="f-dir"><button type="button" data-v="buy">Buy</button><button type="button" data-v="sell">Sell</button></div></div>
+          <div class="fl">Isi SL & TP sebagai<div class="sg" data-f="f-im"><button type="button" data-v="price">Harga</button><button type="button" data-v="dist">Jarak</button></div></div>
+        </div>
+        <input type="hidden" id="f-dir"><input type="hidden" id="f-im">
+        <div class="row2">
+          <label class="fl">Harga entry<input id="f-en" inputmode="decimal" autocomplete="off"></label>
+          <label class="fl"><span id="l-sl">SL</span><input id="f-sl" inputmode="decimal" autocomplete="off"></label>
+        </div>
+        <div class="tpr"><label class="fl"><span id="l-tp1">TP1</span><input id="f-tp1" inputmode="decimal" autocomplete="off"></label><label class="fl">Tutup %<input id="f-p1" inputmode="decimal" autocomplete="off"></label></div>
+        <div class="tpr"><label class="fl"><span id="l-tp2">TP2</span><input id="f-tp2" inputmode="decimal" autocomplete="off"></label><label class="fl">Tutup %<input id="f-p2" inputmode="decimal" autocomplete="off"></label></div>
+        <div class="tpr"><label class="fl"><span id="l-tp3">TP3</span><input id="f-tp3" inputmode="decimal" autocomplete="off"></label><label class="fl">Tutup %<input id="f-p3" inputmode="decimal" autocomplete="off"></label></div>
+        <p class="hint">Harga contoh: ganti dengan harga saat ini. Tulis tanpa pemisah ribuan; desimal boleh koma atau titik. TP boleh dikosongkan.</p>
+      </div>
+
+      <div class="fs">
+        <h3>Leverage & biaya</h3>
+        <div class="row2 fut">
+          <label class="fl">Leverage (1:x)<input id="f-lev" inputmode="decimal" autocomplete="off"></label>
+          <label class="fl c-only">Stop out level (%)<input id="f-so" inputmode="decimal" autocomplete="off"></label>
+          <div class="fl k-only">Mode margin<div class="sg" data-f="f-mm"><button type="button" data-v="iso">Isolated</button><button type="button" data-v="cross">Cross</button></div></div>
+        </div>
+        <input type="hidden" id="f-mm">
+        <div class="qk fut c-only" aria-label="Leverage cepat"><button type="button" data-lev="100">1:100</button><button type="button" data-lev="200">1:200</button><button type="button" data-lev="500">1:500</button><button type="button" data-lev="1000">1:1000</button></div>
+        <div class="qk fut k-only" aria-label="Leverage cepat"><button type="button" data-lev="5">5×</button><button type="button" data-lev="10">10×</button><button type="button" data-lev="20">20×</button><button type="button" data-lev="50">50×</button></div>
+        <div class="row2">
+          <label class="fl c-only"><span id="l-sp">Spread</span><input id="f-sp" inputmode="decimal" autocomplete="off"></label>
+          <label class="fl k-only">Fee taker per sisi (%)<input id="f-fee" inputmode="decimal" autocomplete="off"></label>
+          <label class="fl"><span id="l-slip">Slippage SL</span><input id="f-slip" inputmode="decimal" autocomplete="off"></label>
+        </div>
+        <div class="row3 k-only fut">
+          <label class="fl">MMR (%)<input id="f-mmr" inputmode="decimal" autocomplete="off"></label>
+          <label class="fl">Funding / 8 jam (%)<input id="f-fr" inputmode="decimal" autocomplete="off"></label>
+          <label class="fl">Lama posisi (jam)<input id="f-hrs" inputmode="decimal" autocomplete="off"></label>
+        </div>
+        <div class="qk"><button type="button" data-act="news">Isi skenario rilis berita</button><button type="button" data-act="normal">Kondisi normal</button></div>
+        <p class="hint">Angka spread dan slippage skenario berita hanya contoh dan sangat tergantung broker. Perkiraan besar gerakan tiap rilis ada di <button type="button" class="lnk" data-go="peta">Peta Data</button>.</p>
+      </div>
+    </form>
+
+    <div class="out" id="out" aria-live="polite">
+      <div id="o-top"></div>
+      <div class="lw"><div class="lh">Peta harga posisi</div><div id="lad"></div><p class="hint" id="o-note"></p></div>
+      <div id="o-scn"></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band sec"><div class="wrap">
+  <h2>Cara kerja hitungannya</h2>
+  <p class="sub">Lot selalu dibulatkan ke bawah, jadi risiko sebenarnya tidak pernah melebihi batas yang Anda tetapkan.</p>
+  <div class="how">
+    <div class="card"><h3>Forex & komoditas (CFD)</h3>
+      <p class="fx">Lot = Risiko ÷ (Jarak SL terburuk × Nilai gerak per lot)</p>
+      <p>Jarak SL terburuk = |Entry − SL| + spread + slippage. Nilai gerak per lot = ukuran kontrak × kurs mata uang kuotasi ke mata uang akun.</p>
+      <p>Contoh XAUUSD: risiko $50, SL $10, spread $0,3. 50 ÷ (10,3 × 100) = 0,0485, dibulatkan ke bawah menjadi 0,04 lot.</p></div>
+    <div class="card"><h3>Kripto futures & spot</h3>
+      <p class="fx">Ukuran = Risiko ÷ (Jarak SL + slippage + fee masuk & keluar)</p>
+      <p>Likuidasi isolated ≈ Entry × (1 − 1/Leverage + MMR) untuk long, dan Entry × (1 + 1/Leverage − MMR) untuk short. Cross memakai seluruh modal sebagai penyangga.</p>
+      <p>Leverage maksimum aman ≈ 1 ÷ (Jarak SL ÷ Entry + MMR). Di atas itu, likuidasi datang sebelum SL.</p></div>
+    <div class="card"><h3>Leverage tidak mengubah risiko</h3>
+      <p>Risiko ditentukan oleh ukuran posisi dan jarak SL. Leverage hanya mengatur berapa margin yang dikunci dan seberapa jauh harga boleh bergerak sebelum stop out atau likuidasi.</p>
+      <p>Saat rilis berita, SL bisa tergelincir melewati levelnya. Karena itu kalkulator ini memasukkan slippage ke dalam hitungan lot, bukan hanya ke laporan risikonya.</p></div>
+  </div>
+  <p class="note">Spesifikasi kontrak, rumus likuidasi, dan biaya di sini adalah standar umum dan perkiraan. Cek angka pasti di broker atau exchange Anda. Bukan saran finansial.</p>
+</div></section>
+</div>
+
+<div id="v-cek" hidden>
+<section class="band"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Rencana News</h1>
+      <p class="lede">Susun rencana sebelum rilis: konteks pasar, skenario untuk tiap hasil, dan batas risiko. Entry hanya bila semua aturan sudah tercentang.</p>
+    </div>
+    <p class="tz"><b>Tersimpan di perangkat ini.</b> Cadangkan rutin lewat tombol Ekspor di halaman Jurnal.</p>
+  </div>
+  <div class="lc">
+    <form class="fm" id="pf" novalidate>
+      <div class="fs">
+        <h3>Rilis</h3>
+        <div class="row2">
+          <label class="fl">Data<select id="p-rel"></select></label>
+          <label class="fl">Tanggal rilis<input id="p-date" type="date"></label>
+        </div>
+        <div class="row3">
+          <label class="fl">Sebelumnya<input id="p-prev" inputmode="decimal" autocomplete="off"></label>
+          <label class="fl">Konsensus<input id="p-cons" inputmode="decimal" autocomplete="off"></label>
+          <label class="fl">Aktual<input id="p-act" inputmode="decimal" autocomplete="off"><small>Isi setelah rilis</small></label>
+        </div>
+      </div>
+      <div class="fs">
+        <h3>Konteks pasar</h3>
+        <div class="fl">Rezim Fed<div class="sg wr" data-p="p-reg"><button type="button" data-v="inflasi">Lawan inflasi</button><button type="button" data-v="kerja">Khawatir kerja</button><button type="button" data-v="resesi">Takut resesi</button></div></div>
+        <input type="hidden" id="p-reg">
+        <div class="row2">
+          <div class="fl">Dolar (DXY)<div class="sg wr" data-p="p-dxy"><button type="button" data-v="naik">Naik</button><button type="button" data-v="datar">Datar</button><button type="button" data-v="turun">Turun</button></div></div>
+          <div class="fl">Yield 10 th<div class="sg wr" data-p="p-y10"><button type="button" data-v="naik">Naik</button><button type="button" data-v="datar">Datar</button><button type="button" data-v="turun">Turun</button></div></div>
+        </div>
+        <input type="hidden" id="p-dxy"><input type="hidden" id="p-y10">
+        <div class="row2">
+          <label class="fl">Peluang FedWatch (%)<input id="p-fw" inputmode="decimal" autocomplete="off"><small>Untuk keputusan rapat terdekat</small></label>
+          <label class="fl">Sentimen ritel (% long)<input id="p-ret" inputmode="decimal" autocomplete="off"><small>Mayoritas di satu sisi = sinyal kebalikan</small></label>
+        </div>
+      </div>
+      <div class="fs">
+        <h3>Skenario</h3>
+        <label class="fl">Jika hawkish (data lebih kuat atau lebih panas)<textarea id="p-hawk" placeholder="Contoh: tunggu pullback ke 3.660, sell, SL di atas high rilis"></textarea></label>
+        <label class="fl">Jika dovish (data lebih lemah atau lebih dingin)<textarea id="p-dove" placeholder="Contoh: buy setelah candle 5 menit tutup di atas 3.675"></textarea></label>
+        <label class="fl">Jika sesuai konsensus<textarea id="p-flat" placeholder="Contoh: tidak trading, tunggu sesi New York"></textarea></label>
+        <div class="row2">
+          <label class="fl">Level kunci<input id="p-lvl" autocomplete="off" placeholder="3.620 / 3.660 / 3.700"></label>
+          <label class="fl">Risiko maks. (% saldo)<input id="p-risk" inputmode="decimal" autocomplete="off"></label>
+        </div>
+      </div>
+      <div class="fs">
+        <h3>Aturan sebelum entry</h3>
+        <div id="p-rules"></div>
+      </div>
+      <div class="fs">
+        <h3>Evaluasi setelah rilis</h3>
+        <label class="fl">Apa yang terjadi, dan apa pelajarannya<textarea id="p-eval"></textarea></label>
+      </div>
+    </form>
+    <div class="out">
+      <div class="big" id="p-status"></div>
+      <div class="qk">
+        <button type="button" class="pri" data-pact="save">Simpan rencana</button>
+        <button type="button" data-pact="new">Rencana baru</button>
+        <button type="button" data-go="lot" data-news>Hitung lot (mode news)</button>
+      </div>
+      <div class="lw"><div class="lh">Rencana tersimpan</div><div class="plist" id="p-list"></div></div>
+    </div>
+  </div>
+</div></section>
+</div>
+
+<div id="v-jurnal" hidden>
+<section class="band"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Jurnal Trading</h1>
+      <p class="lede">Catat setiap posisi dan kaitkan dengan rilis berita. Statistiknya menunjukkan news mana yang benar-benar menguntungkan bagi Anda, dan berapa biaya melanggar rencana.</p>
+    </div>
+    <p class="tz"><b>Data hanya ada di perangkat ini.</b> Ekspor cadangan secara rutin; file yang sama bisa diimpor di perangkat lain.</p>
+  </div>
+  <div class="jst" id="j-stats"></div>
+  <div class="lw mt"><div class="lh">Kurva hasil kumulatif</div><div id="j-curve"></div></div>
+  <div class="lc mt">
+    <form class="fm" id="jf" novalidate>
+      <div class="fs">
+        <h3 id="j-ft">Catat trade</h3>
+        <div class="row2">
+          <label class="fl">Tanggal<input id="j-date" type="date"></label>
+          <label class="fl">Instrumen<input id="j-ins" list="j-insl" autocomplete="off" autocapitalize="characters"></label>
+        </div>
+        <datalist id="j-insl"><option>XAUUSD</option><option>XAGUSD</option><option>EURUSD</option><option>GBPUSD</option><option>USDJPY</option><option>BTCUSDT</option><option>ETHUSDT</option><option>USOIL</option></datalist>
+        <div class="row2">
+          <div class="fl">Arah<div class="sg dir" data-j="j-dir"><button type="button" data-v="buy">Buy</button><button type="button" data-v="sell">Sell</button></div></div>
+          <label class="fl">Rilis terkait<select id="j-news"></select></label>
+        </div>
+        <input type="hidden" id="j-dir">
+        <div class="row3">
+          <label class="fl">Lot / ukuran<input id="j-lot" inputmode="decimal" autocomplete="off"></label>
+          <label class="fl">Harga entry<input id="j-en" inputmode="decimal" autocomplete="off"></label>
+          <label class="fl">Harga keluar<input id="j-ex" inputmode="decimal" autocomplete="off"></label>
+        </div>
+        <div class="row3">
+          <label class="fl">SL<input id="j-sl" inputmode="decimal" autocomplete="off"></label>
+          <label class="fl">TP<input id="j-tp" inputmode="decimal" autocomplete="off"></label>
+          <label class="fl">Risiko (uang)<input id="j-risk" inputmode="decimal" autocomplete="off"></label>
+        </div>
+        <div class="row2">
+          <label class="fl">Hasil P/L (uang)<input id="j-pl" inputmode="text" autocomplete="off"><small>Minus untuk rugi, misal -41,2</small></label>
+          <div class="fl">Sesuai rencana?<div class="sg" data-j="j-plan"><button type="button" data-v="ya">Ya</button><button type="button" data-v="tidak">Tidak</button></div></div>
+        </div>
+        <input type="hidden" id="j-plan">
+        <div class="fl">Emosi saat entry<div class="sg wr" data-j="j-emo"><button type="button" data-v="Tenang">Tenang</button><button type="button" data-v="FOMO">FOMO</button><button type="button" data-v="Takut">Takut</button><button type="button" data-v="Serakah">Serakah</button><button type="button" data-v="Balas dendam">Balas dendam</button></div></div>
+        <input type="hidden" id="j-emo">
+        <label class="fl">Setup & catatan<textarea id="j-note"></textarea></label>
+        <p class="msg" id="j-msg" aria-live="polite"></p>
+        <div class="qk"><button type="button" class="pri" data-jact="save">Simpan trade</button><button type="button" data-jact="clear" id="j-cancel">Kosongkan</button></div>
+      </div>
+    </form>
+    <div class="out">
+      <div class="lw"><div class="lh">Riwayat</div><div class="jlist" id="j-list"></div></div>
+      <div class="lw"><div class="lh">Hasil per rilis berita</div><div id="j-news-t"></div></div>
+      <div class="lw"><div class="lh">Cadangan data</div>
+        <div class="qk"><button type="button" data-jact="json">Ekspor cadangan (JSON)</button><button type="button" data-jact="csv">Ekspor CSV (Excel)</button><label class="filebtn">Impor cadangan<input type="file" id="j-imp" accept=".json,application/json" hidden></label></div>
+        <p class="hint">Cadangan JSON berisi jurnal dan rencana news. CSV hanya jurnal, untuk dibuka di Excel atau Google Sheets.</p>
+      </div>
+    </div>
+  </div>
+</div></section>
+</div>
+</main>
+</div>
+<div id="lotbar" aria-live="polite"></div>
+<div id="toast" role="status" hidden></div>
+
+<script>
+{
+const R=[
+{id:'ismm',s:'ISM Mfg',name:'ISM Manufacturing PMI',cat:'Pertumbuhan',imp:3,
+pub:'Institute for Supply Management · survei ±400 manajer pembelian pabrik',when:'Hari kerja pertama tiap bulan · 22:00 / 21:00 WIB',per:'Bulan sebelumnya (rilis 1 Des = data November)',
+what:'Indeks difusi: seberapa banyak pabrik melaporkan kondisi membaik. Di atas 50 berarti ekspansi. Angka utama adalah rata-rata lima komponen: New Orders, Production, Employment, Supplier Deliveries, Inventories.',
+lead:[['Survei Fed regional','Empire State (±tgl 15), Philly Fed (±Kamis ke-3), Richmond, Kansas City, Dallas. Arah gabungannya sering mendahului ISM.'],['S&P Global Flash PMI','Rilis ±tgl 20–23, versi kilat PMI manufaktur.'],['Chicago PMI','Hari kerja terakhir bulan, sehari sebelum ISM.']],
+drv:[['Permintaan barang','Pesanan barang tahan lama, belanja modal, siklus stok gudang.'],['Dolar & ekspor','Dolar kuat membuat produk AS mahal di luar negeri.'],['Tarif & perdagangan','Pembelian maju sebelum tarif berlaku menaikkan indeks sementara.'],['Harga komoditas','Minyak, logam, bahan baku menggerakkan komponen Prices.'],['Gangguan pasokan','Pengiriman pemasok yang lambat justru menaikkan indeks.']],
+comp:[['New Orders','Komponen paling mendahului. New Orders dikurangi Inventories sering memberi arah 3–6 bulan.'],['Prices','Mendahului inflasi barang di CPI 1–3 bulan. Di rezim inflasi sering lebih menggerakkan pasar daripada angka utama.'],['Employment','Petunjuk pekerjaan manufaktur di NFP.']],
+up:'PMI lebih tinggi dari perkiraan',dn:'PMI lebih rendah',mkt:'Di rezim inflasi, komponen Prices sering lebih menentukan arah emas daripada angka utama.',
+trap:['Mengukur seberapa luas, bukan seberapa besar. 55 tidak berarti produksi naik 5%.','Supplier Deliveries lambat karena gangguan pasokan menaikkan PMI padahal kondisinya buruk.','Manufaktur hanya ±10% ekonomi AS.','Sering rilis di menit yang sama dengan JOLTS; S&P Global final PMI keluar 15 menit sebelumnya.']},
+{id:'isms',s:'ISM Services',name:'ISM Services PMI',cat:'Pertumbuhan',imp:3,
+pub:'Institute for Supply Management · survei ±400 perusahaan jasa',when:'Hari kerja ketiga tiap bulan · 22:00 / 21:00 WIB',per:'Bulan sebelumnya',
+what:'Indeks difusi sektor jasa, yang mencakup sebagian besar ekonomi AS. Angka utama adalah rata-rata empat komponen: Business Activity, New Orders, Employment, Supplier Deliveries.',
+lead:[['S&P Global Flash Services PMI','Rilis ±tgl 20–23.'],['Survei jasa Fed regional','NY Fed, Philly Fed non-manufacturing, Richmond, Dallas.'],['Belanja konsumen','Retail sales dan data transaksi kartu.']],
+drv:[['Konsumsi rumah tangga','Upah riil, kepercayaan konsumen, tabungan.'],['Suku bunga','Properti dan keuangan sangat sensitif bunga.'],['Upah','Biaya tenaga kerja adalah biaya utama sektor jasa.'],['Cuaca & musim','Badai, musim liburan, perjalanan.']],
+comp:[['Prices','Mendahului inflasi jasa, bagian inflasi yang paling lengket.'],['Employment','Petunjuk pekerjaan jasa di NFP, walau sering meleset.'],['New Orders','Permintaan ke depan.']],
+up:'PMI lebih tinggi dari perkiraan',dn:'PMI lebih rendah',mkt:'Di rezim inflasi, komponen Prices jasa sering lebih menggerakkan pasar daripada angka utama.',
+trap:['Employment ISM jasa sering berbeda arah dengan NFP.','Indeks difusi: luas, bukan besar.','Bila rilis dekat NFP, perhatian pasar cepat pindah ke NFP.']},
+{id:'claims',s:'Claims',name:'Initial Jobless Claims',cat:'Tenaga kerja',imp:2,
+pub:'Department of Labor (DOL)',when:'Setiap Kamis · 20:30 / 19:30 WIB',per:'Minggu yang berakhir Sabtu sebelumnya',
+what:'Jumlah orang yang baru mengajukan tunjangan pengangguran, sebagai gambaran PHK. Continuing claims menunjukkan berapa yang masih menganggur dan menerima tunjangan.',
+lead:[['Challenger job cuts','Rencana PHK yang diumumkan; sering muncul di claims 1–3 bulan kemudian.'],['Pengumuman PHK besar','Teknologi, otomotif, ritel.'],['Data negara bagian','Lonjakan di satu negara bagian besar.']],
+drv:[['PHK nyata','Perusahaan memangkas karyawan.'],['Hari libur','Thanksgiving, Natal, Tahun Baru, 4 Juli mengacaukan penyesuaian musiman.'],['Pabrik mobil','Penutupan sementara untuk retooling di bulan Juli.'],['Badai, mogok, shutdown','Bisa melonjakkan klaim sementara; pegawai federal dihitung terpisah.']],
+comp:[['Rata-rata 4 minggu','Lebih bersih dari angka satu minggu.'],['Continuing claims','Naik berarti makin sulit dapat kerja lagi, meski PHK rendah.'],['Minggu survei NFP','Klaim di minggu yang memuat tanggal 12 dipakai untuk menebak NFP.']],
+up:'Klaim lebih RENDAH dari perkiraan',dn:'Klaim lebih tinggi',mkt:'Arahnya terbalik: angka lebih tinggi berarti pasar kerja melemah. Satu minggu sering diabaikan; tren 3–4 minggu yang menggerakkan pasar.',
+trap:['Klaim rendah tidak berarti perekrutan kuat: bisa "jarang PHK, jarang rekrut".','Minggu libur hampir selalu terdistorsi.','Revisi minggu sebelumnya kecil tetapi bisa mengubah tren.']},
+{id:'adp',s:'ADP',name:'ADP Employment Change',cat:'Tenaga kerja',imp:2,
+pub:'ADP Research & Stanford Digital Economy Lab · payroll ±25 juta pekerja',when:'Rabu sebelum NFP · 20:15 / 19:15 WIB',per:'Bulan sebelumnya, hanya sektor swasta',
+what:'Perubahan jumlah pekerja swasta dari data penggajian klien ADP, plus kenaikan upah pekerja yang bertahan dan yang pindah kerja.',
+lead:[['Initial claims','Arah PHK beberapa minggu sebelumnya.'],['Survei bisnis','Komponen employment ISM dan Fed regional.'],['Data payroll alternatif','Homebase, Revelio Labs untuk usaha kecil dan pekerja per jam.']],
+drv:[['Komposisi klien ADP','Lebih banyak usaha kecil-menengah dibanding sampel BLS.'],['Metode sejak 2022','Tidak lagi meniru BLS, jadi selisih dengan NFP bisa besar.'],['Musim & cuaca','Rekrut musim liburan, badai, cuaca ekstrem.']],
+comp:[['Angka utama & revisi','Revisi bulan lalu bisa mengubah cerita (Okt 2026: 86K menjadi 67K).'],['Ukuran perusahaan','Usaha kecil biasanya lebih dulu memangkas.'],['Pay insights','Upah job-changers = indikator tekanan upah.']],
+up:'ADP lebih tinggi dari perkiraan',dn:'ADP lebih rendah',mkt:'Reaksi sering cepat memudar karena hubungan bulanannya dengan NFP lemah. Berdampak besar bila selisihnya lebih dari ±50 ribu atau searah dengan data lain.',
+trap:['Jangan menebak NFP hanya dari ADP; selisih ±100 ribu sering terjadi.','Tidak mencakup pegawai pemerintah.','Reaksi pertama sering dibalik dalam 1–2 jam.']},
+{id:'jolts',s:'JOLTS',name:'JOLTS Job Openings',cat:'Tenaga kerja',imp:2,
+pub:'Bureau of Labor Statistics (BLS) · survei ±21.000 perusahaan',when:'Selasa/Rabu minggu pertama · 22:00 / 21:00 WIB',per:'Tertinggal 2 bulan (rilis Desember = data Oktober)',
+what:'Jumlah lowongan, perekrutan (hires), pengunduran diri (quits), dan PHK (layoffs). Menunjukkan sisi permintaan tenaga kerja dan seberapa ketat pasar kerja.',
+lead:[['Indeed Job Postings Index','Data lowongan harian; trennya mirip JOLTS openings.'],['LinkUp','Membuat ramalan JOLTS dari lowongan di situs perusahaan.'],['NFIB usaha kecil','Rencana rekrut dan lowongan yang sulit diisi.']],
+drv:[['Permintaan & laba','Penjualan naik, lowongan dibuka.'],['Ketidakpastian','Perang dagang atau bunga tinggi membuat perusahaan menahan rekrut.'],['Kepercayaan pekerja','Pekerja yakin dapat kerja baru, quits naik.'],['Respons survei rendah','Membuat revisi besar.']],
+comp:[['Quits rate','Quits naik = pekerja berani pindah = tekanan upah naik. Fed memperhatikan ini.'],['Hires rate','Rekrut yang benar-benar terjadi. Openings tinggi tapi hires rendah = lowongan "hantu".'],['Layoffs','PHK nyata; naik tajam adalah tanda awal resesi.'],['Lowongan per penganggur','Di atas 1 berarti pasar kerja ketat. Dipakai Fed.']],
+up:'Lowongan lebih banyak dari perkiraan',dn:'Lowongan lebih sedikit',mkt:'Dampaknya biasanya lebih kecil dari NFP karena datanya lebih lama.',
+trap:['Datanya 2 bulan lalu; NFP yang lebih baru sering sudah memberi gambaran.','Openings tidak sama dengan hires.','Revisi bulan sebelumnya sering besar.']},
+{id:'nfp',s:'NFP',name:'Nonfarm Payrolls (Employment Situation)',cat:'Tenaga kerja',imp:3,
+pub:'Bureau of Labor Statistics (BLS) · survei perusahaan & rumah tangga',when:'Biasanya Jumat pertama tiap bulan · 20:30 / 19:30 WIB',per:'Bulan sebelumnya, plus revisi 2 bulan',
+what:'Survei perusahaan (±120 ribu bisnis) menghasilkan jumlah pekerjaan, upah per jam, dan jam kerja. Survei rumah tangga (±60 ribu rumah) menghasilkan tingkat pengangguran dan partisipasi.',
+lead:[['ADP','Payroll swasta, rilis Rabu.'],['Claims di minggu survei','Minggu yang memuat tanggal 12.'],['ISM Employment','Manufaktur dan jasa.'],['JOLTS hires & Challenger','Rekrut dan rencana PHK.'],['Conference Board','Selisih "pekerjaan mudah didapat" dan "sulit didapat".']],
+drv:[['Permintaan tenaga kerja','Laba, pesanan, keyakinan perusahaan.'],['Pertumbuhan angkatan kerja','Imigrasi dan demografi menentukan berapa NFP cukup agar pengangguran stabil.'],['Cuaca, badai, mogok','Bisa memotong puluhan ribu pekerjaan sementara.'],['Pemerintah','Rekrut atau pemangkasan pegawai.'],['Birth-death model','Perkiraan BLS untuk usaha baru dan yang tutup.']],
+comp:[['Revisi 2 bulan','Bisa lebih besar dari angka utama.'],['Unemployment rate','Naik 0,1–0,2 lebih penting dari NFP yang meleset 30 ribu.'],['Upah per jam m/m','Mendorong inflasi jasa; 0,4% atau lebih = hawkish.'],['Jam kerja mingguan','Turun sering jadi tanda awal PHK.'],['Partisipasi & U-6','Menjelaskan kenapa pengangguran berubah.']],
+up:'Pekerjaan lebih banyak, pengangguran lebih rendah, upah lebih tinggi',dn:'Pekerjaan lebih sedikit, pengangguran naik, upah melambat',mkt:'Ketiga komponen bisa berlawanan arah. Reaksi pertama sering berbalik; arah yang lebih jelas biasanya terlihat 15–30 menit kemudian.',
+trap:['Pengangguran dibulatkan: 3,95% sampai 4,04% sama-sama ditulis 4,0%.','Pengangguran bisa turun karena orang keluar angkatan kerja, bukan karena dapat kerja.','Saat imigrasi melambat, NFP kecil belum tentu lemah.','Survei perusahaan dan rumah tangga bisa memberi cerita berbeda.']},
+{id:'cpi',s:'CPI',name:'Consumer Price Index',cat:'Inflasi',imp:3,
+pub:'Bureau of Labor Statistics (BLS)',when:'Sekitar tanggal 10–15 · 20:30 / 19:30 WIB',per:'Bulan sebelumnya',
+what:'Perubahan harga sekeranjang barang dan jasa konsumen. Core CPI, tanpa makanan dan energi, adalah yang paling diperhatikan, terutama perubahan bulanannya (m/m).',
+lead:[['Harga bensin','Data mingguan EIA; energi langsung masuk headline.'],['Mobil bekas','Indeks Manheim mendahului 1–2 bulan.'],['Sewa pasar','Zillow dan Apartment List; masuk shelter CPI dengan jeda 6–12 bulan.'],['ISM Prices & PPI','Tekanan biaya di hulu.'],['Cleveland Fed Nowcast','Model perkiraan inflasi harian.']],
+drv:[['Shelter (perumahan)','±35% headline, ±44% core. Bergerak lambat.'],['Upah','Mendorong inflasi jasa di luar perumahan.'],['Energi & minyak','Paling volatil, termasuk efek geopolitik.'],['Dolar & tarif','Dolar kuat menurunkan harga impor; tarif menaikkan harga barang.'],['Asuransi & tiket pesawat','Komponen kecil yang sering mengejutkan.']],
+comp:[['Core m/m','0,2% kira-kira sejalan target; 0,3% atau lebih tergolong tinggi.'],['Supercore','Jasa tanpa perumahan, terkait upah.'],['Shelter','Arah jangka menengah inflasi inti.'],['Core goods','Dampak tarif dan mobil bekas.']],
+up:'Inflasi lebih tinggi dari perkiraan',dn:'Inflasi lebih rendah',mkt:'Saat Fed sedang melawan inflasi, CPI adalah rilis paling berpengaruh untuk emas.',
+trap:['Pembulatan: 0,25% dan 0,34% sama-sama ditulis 0,3%. Lihat angka 2 desimal.','Perubahan tahunan bisa naik atau turun hanya karena efek basis tahun lalu.','Headline sering didorong energi; pasar lebih peduli core.']},
+{id:'pce',s:'PCE',name:'PCE Price Index',cat:'Inflasi',imp:2,
+pub:'Bureau of Economic Analysis (BEA) · laporan Personal Income & Outlays',when:'Minggu terakhir bulan · 20:30 / 19:30 WIB',per:'Bulan sebelumnya',
+what:'Harga semua belanja konsumsi, termasuk yang dibayar pihak lain seperti asuransi kesehatan dari pemberi kerja. Core PCE adalah ukuran resmi target inflasi 2% The Fed.',
+lead:[['CPI','Sebagian besar komponen harga dipakai ulang.'],['PPI','Biaya kesehatan, tiket pesawat, dan biaya manajemen portofolio.'],['Harga impor','Masuk ke harga barang.']],
+drv:[['Bobot berbeda dari CPI','Perumahan ±15% (CPI ±35%); kesehatan lebih besar.'],['Harga saham','Biaya manajemen portofolio ikut naik saat saham naik.'],['Konsumsi','Laporan yang sama memuat belanja dan pendapatan pribadi.']],
+comp:[['Core PCE m/m','Angka yang dipakai Fed dalam proyeksinya.'],['Belanja riil','Konsumsi kuat = ekonomi kuat = hawkish.'],['Pendapatan & tabungan','Ruang konsumen untuk terus belanja.']],
+up:'Inflasi lebih tinggi dari perkiraan',dn:'Inflasi lebih rendah',mkt:'Setelah CPI dan PPI rilis, ekonom bisa memperkirakan core PCE dengan akurat, jadi kejutannya biasanya kecil (±0,1).',
+trap:['CPI dan PCE bisa berbeda arah karena bobotnya berbeda.','Reaksi sering kecil kecuali kejutan di belanja atau pendapatan.','Kadang rilis bersamaan dengan data lain seperti GDP.']},
+{id:'fomc',s:'FOMC',name:'Keputusan FOMC',cat:'Kebijakan',imp:3,
+pub:'Federal Reserve · 12 anggota pemilih',when:'8× setahun · statement 02:00 / 01:00 WIB, konferensi pers 30 menit kemudian',per:'Proyeksi & dot plot: Maret, Juni, September, Desember. Notulen 3 minggu kemudian.',
+what:'Menetapkan kisaran suku bunga Fed Funds, kebijakan neraca (QT/QE), dan arah kebijakan ke depan. Mandatnya dua: inflasi 2% (core PCE) dan lapangan kerja maksimal.',
+lead:[['CME FedWatch','Peluang keputusan menurut harga futures; Fed jarang mengejutkan pasar.'],['Yield 2 tahun','Paling cepat mencerminkan ekspektasi bunga.'],['Pidato pejabat Fed','Sebelum masa tenang, ±10 hari sebelum rapat.']],
+drv:[['Inflasi','CPI, PCE, ekspektasi inflasi (Michigan, breakeven).'],['Pasar kerja','NFP, pengangguran, claims.'],['Kondisi keuangan','Yield, saham, dolar, spread kredit.'],['Risiko eksternal','Harga minyak, geopolitik, krisis keuangan.']],
+comp:[['Keputusan vs harga pasar','Yang dinilai adalah selisihnya dengan FedWatch.'],['Dot plot','Median jumlah kenaikan/penurunan tahun depan dibanding harga pasar.'],['Kata-kata statement','Satu frasa yang ditambah atau dihapus bisa menggerakkan pasar.'],['Dissent & konferensi pers','Banyak anggota berbeda suara = arah kebijakan diperdebatkan.']],
+up:'Dot plot atau nada lebih ketat dari harga pasar',dn:'Sinyal berhenti atau lebih sedikit kenaikan',mkt:'Kenaikan yang sudah 90%+ dihargai tetap bisa membuat emas naik bila Fed memberi sinyal berhenti ("dovish hike").',
+trap:['Reaksi awal statement sering berbalik saat konferensi pers.','Spread dan volatilitas sangat tinggi pukul 02:00 WIB.','Pergerakan besar sering terjadi sebelum rapat, lalu berbalik setelahnya.']}
+];
+const E=[['ismm','nfp','Employment → pekerjaan manufaktur'],['ismm','cpi','Prices → inflasi barang (1–3 bulan)'],['isms','nfp','Employment jasa'],['isms','cpi','Prices jasa → inflasi jasa'],['claims','nfp','Klaim di minggu survei'],['adp','nfp','Payroll swasta'],['jolts','nfp','Hires & quits'],['nfp','cpi','Upah → inflasi jasa'],['cpi','pce','Komponen harga dipakai ulang'],['nfp','fomc','Mandat lapangan kerja'],['cpi','fomc','Mandat inflasi'],['pce','fomc','Target resmi 2%'],['fomc','mkt','Suku bunga & dot plot']];
+const ST=['Sinyal awal','Data inti','Konfirmasi','Keputusan','Pasar'];
+const NH={ismm:[0,.1],isms:[0,.3],claims:[0,.5],adp:[0,.7],jolts:[0,.9],nfp:[1,.36],cpi:[1,.78],pce:[2,.78],fomc:[3,.5],mkt:[4,.5]};
+const NV={ismm:[0,0,0],isms:[0,0,1],claims:[0,0,2],adp:[0,1,.5],jolts:[0,1,1.5],nfp:[1,0,.5],cpi:[1,0,1.5],pce:[2,0,1.5],fomc:[3,0,1],mkt:[4,0,.5]};
+const T=[['ismm',1,2],['jolts',1,8],['adp',1,7],['isms',3,5],['nfp',2,9],['claims',[4,11,18,25]],['cpi',10,15],['pce',24,31],['fomc']];
+const C=[['ismm','ISM Manufacturing PMI','poin',1.5,1],['ismp','ISM Manufacturing Prices','poin',2.5,1],['isms','ISM Services PMI','poin',1.8,1],['jolts','JOLTS openings (juta)','juta',.3,1],['adp','ADP (ribu)','ribu',40,1],['claims','Initial claims (ribu)','ribu',12,-1],['nfp','NFP (ribu)','ribu',75,1],['ue','Tingkat pengangguran (%)','poin persen',.1,-1],['ahe','Upah per jam m/m (%)','poin persen',.1,1],['cpi','Core CPI m/m (%)','poin persen',.1,1],['pce','Core PCE m/m (%)','poin persen',.07,1]];
+const PR=[['NFP · 4 Des','nfp',-6,90],['Pengangguran · 4 Des','ue',4.0,4.1],['Upah · 4 Des','ahe',.2,.3],['ISM Mfg · 1 Des','ismm',55.4,55.0],['JOLTS · 1 Des','jolts',7.739,7.45],['ADP · 2 Des','adp',76,80],['Claims · 3 Des','claims',181,195]];
+
+const map=document.getElementById('map'),det=document.getElementById('det'),chips=document.getElementById('chips'),tl=document.getElementById('tl');
+const cs=document.getElementById('cs'),ca=document.getElementById('ca'),cc=document.getElementById('cc'),res=document.getElementById('res'),pres=document.getElementById('pres');
+const byId=k=>R.find(x=>x.id===k);
+let sel='nfp',refocus=null;
+const h0=location.hash.slice(1);if(byId(h0))sel=h0;
+
+const draw=()=>{
+  const W=map.clientWidth;if(!W)return;
+  const hor=W>=820,P={};let H,out='';
+  if(hor){
+    H=420;const cw=W/5,nw=Math.min(cw*.68,170),nh=54,top=48,av=H-top-14;
+    ST.forEach((t,i)=>{out+=`<rect class="zn" x="${cw*i+4}" y="0" width="${cw-8}" height="${H}" rx="12"/><text class="stl" x="${cw*i+cw/2}" y="28" text-anchor="middle">${t}</text>`});
+    for(const k in NH){const [s,f]=NH[k],w=k==='mkt'?Math.min(cw-16,190):nw;P[k]={x:cw*s+(cw-w)/2,y:top+f*av-nh/2,w,h:nh,s}}
+  }else{
+    const pad=10,gap=8,nh=52,nw=(W-2*pad-2*gap)/3,rows=[2,1,1,1,1],sy=[];let y=0;
+    ST.forEach((t,i)=>{const h=32+rows[i]*nh+(rows[i]-1)*10+12;sy[i]=y;out+=`<rect class="zn" x="0" y="${y}" width="${W}" height="${h}" rx="12"/><text class="stl" x="${pad+2}" y="${y+22}">${t}</text>`;y+=h;if(i<4){out+=`<text class="chev" x="${W/2}" y="${y+17}" text-anchor="middle">↓</text>`;y+=24}});
+    H=y;
+    for(const k in NV){const [s,r,c]=NV[k],w=k==='mkt'?2*nw+gap:nw;P[k]={x:pad+c*(nw+gap),y:sy[s]+32+r*(nh+10),w,h:nh,s}}
+  }
+  if(map.style.height!==H+'px')map.style.height=H+'px';
+  const isRel=e=>e[0]===sel||e[1]===sel;
+  if(hor){
+    const outs={},ins={};
+    E.forEach(e=>{if(P[e[0]].s===P[e[1]].s)return;(outs[e[0]]=outs[e[0]]||[]).push(e);(ins[e[1]]=ins[e[1]]||[]).push(e)});
+    const off=(list,e,key)=>{const l=list.slice().sort((p,q)=>P[p[key]].y-P[q[key]].y),n=l.length;return (l.indexOf(e)-(n-1)/2)*Math.min(9,40/n)};
+    let eu='',er='';
+    E.forEach(e=>{
+      const a=P[e[0]],b=P[e[1]];let d;
+      if(a.s===b.s){const x=a.x+a.w/2;d=`M${x} ${a.y+a.h}L${x} ${b.y-2}`}
+      else{const x1=a.x+a.w,y1=a.y+a.h/2+off(outs[e[0]],e,1),x2=b.x-2,y2=b.y+b.h/2+off(ins[e[1]],e,0),dx=(x2-x1)/2;d=`M${x1} ${y1}C${x1+dx} ${y1} ${x2-dx} ${y2} ${x2} ${y2}`}
+      const r=isRel(e),p=`<path class="ed${r?' rel':''}" d="${d}" marker-end="url(#${r?'ah2':'ah'})"/>`;
+      if(r)er+=p;else eu+=p;
+    });
+    out+=eu+er;
+  }
+  for(const k in P){
+    const p=P[k],r=byId(k),isM=k==='mkt',on=k===sel,re=!on&&E.some(e=>(e[0]===sel&&e[1]===k)||(e[1]===sel&&e[0]===k));
+    const t=isM?'Pasar':r.s,s=isM?'Yield · USD · emas':r.cat;
+    out+=`<g class="nd${on?' on':''}${re?' rel':''}${isM?' mk':''}" data-k="${k}" tabindex="0" role="button" aria-pressed="${on}" aria-label="${isM?'Pasar: lihat rantai transmisi':r.name}"><rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="10"/><text class="t" x="${p.x+p.w/2}" y="${p.y+p.h/2-4}" text-anchor="middle">${t}</text><text class="s" x="${p.x+p.w/2}" y="${p.y+p.h/2+14}" text-anchor="middle">${s}</text></g>`;
+  }
+  const defs='<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path class="ah2" d="M0 0L10 5L0 10z"/></marker></defs>';
+  map.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="Peta alur data ekonomi AS">${defs}${out}</svg>`;
+  map.querySelectorAll('.nd').forEach(g=>{
+    g.addEventListener('click',()=>pick(g.dataset.k));
+    g.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();refocus=g.dataset.k;pick(g.dataset.k)}});
+  });
+  if(refocus){const f=map.querySelector(`[data-k="${refocus}"]`);if(f)f.focus();refocus=null}
+};
+
+const rc=()=>{chips.innerHTML=R.map(r=>`<button class="chip" data-k="${r.id}" aria-pressed="${r.id===sel}">${r.s}</button>`).join('')};
+
+const rt=()=>{
+  tl.innerHTML=T.map(([k,a,b])=>{
+    let inner;
+    if(k==='fomc')inner='<i class="hatch"></i>';
+    else if(Array.isArray(a))inner=a.map(d=>`<i class="seg" style="left:${(d-1)/31*100}%;width:${100/31}%"></i>`).join('');
+    else inner=`<i class="seg" style="left:${(a-1)/31*100}%;width:${(b-a+1)/31*100}%"></i>`;
+    return `<div class="tr${k===sel?' on':''}"><button data-k="${k}">${byId(k).s}</button><div class="trk">${inner}</div></div>`;
+  }).join('');
+};
+
+const li=a=>a.map(([b,s])=>`<li><b>${b}</b><span>${s}</span></li>`).join('');
+const nm=k=>k==='mkt'?'Pasar':byId(k).s;
+const rd=()=>{
+  const r=byId(sel),ins=E.filter(e=>e[1]===sel),outs=E.filter(e=>e[0]===sel);
+  const mini=(l,i)=>l.length?l.map(e=>`<button class="mini" data-k="${e[i]}"><b>${nm(e[i])}</b>${e[2]}</button>`).join(''):'<span class="none">Titik awal di peta ini</span>';
+  det.innerHTML=`<div class="dhead"><div><div class="dcat">${r.cat}</div><h2>${r.name}</h2><p class="what">${r.what}</p></div>
+  <dl class="facts"><dt>Penerbit</dt><dd>${r.pub}</dd><dt>Jadwal</dt><dd>${r.when}</dd><dt>Periode</dt><dd>${r.per}</dd><dt>Dampak</dt><dd><span class="imp">${'●'.repeat(r.imp)}${'○'.repeat(3-r.imp)}</span> ${r.imp===3?'Tinggi':'Sedang'}</dd></dl></div>
+  <div class="g3"><div class="card"><h3>Petunjuk sebelum rilis</h3><ul>${li(r.lead)}</ul></div><div class="card"><h3>Faktor yang menggerakkan angkanya</h3><ul>${li(r.drv)}</ul></div><div class="card"><h3>Komponen yang wajib dilihat</h3><ul>${li(r.comp)}</ul></div></div>
+  <div class="g3"><div class="card"><h3>Cara pasar membacanya</h3><div class="scroll"><table class="rx"><thead><tr><th>Hasil</th><th>USD</th><th>Yield</th><th>Emas</th></tr></thead><tbody><tr><td><span class="tag">Hawkish</span><br>${r.up}</td><td class="a">↑</td><td class="a">↑</td><td class="a g">↓</td></tr><tr><td><span class="tag">Dovish</span><br>${r.dn}</td><td class="a">↓</td><td class="a">↓</td><td class="a g">↑</td></tr></tbody></table></div><p class="note">${r.mkt}</p></div>
+  <div class="card"><h3>Jebakan</h3><ul class="dots">${r.trap.map(t=>`<li>${t}</li>`).join('')}</ul></div>
+  <div class="card"><h3>Hubungan di peta</h3><p class="rl">Dipengaruhi oleh</p><div class="minis">${mini(ins,0)}</div><p class="rl">Mempengaruhi</p><div class="minis">${mini(outs,1)}</div></div></div>`;
+};
+
+const pick=k=>{
+  if(k==='mkt'){document.getElementById('transmisi').scrollIntoView({behavior:'smooth',block:'start'});return}
+  if(!byId(k))return;
+  sel=k;try{history.replaceState(null,'','#'+k)}catch(e){}
+  draw();rc();rt();rd();
+};
+[chips,tl,det].forEach(el=>el.addEventListener('click',ev=>{const b=ev.target.closest('[data-k]');if(b)pick(b.dataset.k)}));
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(byId(h)&&h!==sel)pick(h)});
+
+const fmt=(n,d)=>n.toLocaleString('id-ID',{maximumFractionDigits:d});
+const sg=(n,d)=>(n>0?'+':n<0?'−':'')+fmt(Math.abs(n),d);
+const num=v=>parseFloat(String(v).trim().replace(',','.'));
+const calc=()=>{
+  const o=C.find(x=>x[0]===cs.value),a=num(ca.value),c=num(cc.value);
+  if(!isFinite(a)||!isFinite(c)){res.innerHTML='<div class="zl">Isi angka aktual dan konsensus</div><p>Desimal boleh pakai koma atau titik.</p>';return}
+  const d=a-c,z=o[4]*d/o[3],az=Math.abs(z),flat=az<.5,up=z>0,w=Math.min(az/2.5,1)*100;
+  const lvl=flat?'Sesuai perkiraan':az<1.5?'Kejutan sedang':'Kejutan besar',dir=flat?'netral':up?'hawkish':'dovish';
+  const arr=inv=>flat?'→':(up!==inv?'↑':'↓');
+  const tile=(n,inv,g)=>`<div class="tile${g?' gold':''}"><div class="n">${n}</div><div class="ar">${arr(inv)}</div><div class="bar"><i style="width:${w}%"></i></div></div>`;
+  res.innerHTML=`<div class="zv">${sg(z,2)}σ</div><div class="zl">${lvl} · ${dir}</div><div class="tiles">${tile('Dolar (DXY)',false)}${tile('Yield AS',false)}${tile('Emas',true,true)}</div>
+  <p>Selisih ${sg(d,3)} ${o[2]} setara ${fmt(az,1)}× ukuran kejutan biasa (±${fmt(o[3],2)} ${o[2]}).${o[4]<0?' Untuk data ini angka lebih tinggi berarti ekonomi lebih lemah, jadi arahnya dibalik.':''}</p>
+  <p>Ini arah teori dari satu angka. Komponen lain, revisi, dan apakah sudah dihargai pasar bisa mengubah reaksi. Coba bandingkan NFP, pengangguran, dan upah 4 Des: arahnya tidak sama.</p>`;
+};
+cs.innerHTML=C.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('');
+pres.innerHTML=PR.map((p,i)=>`<button data-i="${i}">${p[0]}</button>`).join('');
+pres.addEventListener('click',ev=>{const b=ev.target.closest('[data-i]');if(!b)return;const p=PR[+b.dataset.i];cs.value=p[1];ca.value=String(p[2]).replace('.',',');cc.value=String(p[3]).replace('.',',');calc()});
+cs.addEventListener('change',calc);ca.addEventListener('input',calc);cc.addEventListener('input',calc);
+cs.value='nfp';ca.value='-6';cc.value='90';
+
+window.MR_R=R.map(r=>({id:r.id,s:r.s,name:r.name,when:r.when}));
+rc();rt();rd();calc();draw();
+const ro=new ResizeObserver(()=>draw());ro.observe(map);
+}
+</script>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const body=document.body,vPeta=$('v-peta'),vLot=$('v-lot'),lad=$('lad'),bar=$('lotbar'),form=$('lf');
+const REF={JPY:['USDJPY',1],CHF:['USDCHF',1],CAD:['USDCAD',1],GBP:['GBPUSD',0],EUR:['EURUSD',0],AUD:['AUDUSD',0],NZD:['NZDUSD',0]};
+const REFDEF={JPY:'155',CHF:'0,9',CAD:'1,4',GBP:'1,25',EUR:'1,06',AUD:'0,63',NZD:'0,57'};
+const CFDL=[
+['Forex mayor','EURUSD',1e5,'unit','USD',1e-4,0,1.06,20,1,5,5,5],
+['Forex mayor','GBPUSD',1e5,'unit','USD',1e-4,0,1.25,25,1.2,6,6,5],
+['Forex mayor','AUDUSD',1e5,'unit','USD',1e-4,0,.63,20,1.2,6,6,5],
+['Forex mayor','NZDUSD',1e5,'unit','USD',1e-4,0,.57,20,1.5,7,7,5],
+['Forex mayor','USDJPY',1e5,'unit','JPY',.01,1,155,25,1.2,6,6,3],
+['Forex mayor','USDCHF',1e5,'unit','CHF',1e-4,1,.9,20,1.5,7,7,5],
+['Forex mayor','USDCAD',1e5,'unit','CAD',1e-4,1,1.4,20,1.5,7,7,5],
+['Forex silang','EURJPY',1e5,'unit','JPY',.01,0,164.3,30,2,8,8,3],
+['Forex silang','GBPJPY',1e5,'unit','JPY',.01,0,193.75,40,2.5,10,10,3],
+['Forex silang','EURGBP',1e5,'unit','GBP',1e-4,0,.848,15,1.5,6,6,5],
+['Komoditas','XAUUSD',100,'oz','USD',1,0,3650,10,.3,2,3,2],
+['Komoditas','XAGUSD',5000,'oz','USD',1,0,45,.5,.03,.1,.15,3],
+['Komoditas','USOIL',1000,'barel','USD',1,0,75,.6,.04,.1,.15,2],
+['Komoditas','UKOIL',1000,'barel','USD',1,0,78,.6,.05,.12,.15,2],
+['Komoditas','XNGUSD',1e4,'MMBtu','USD',1,0,3.5,.08,.005,.02,.03,3],
+['Kripto CFD','BTCUSD',1,'BTC','USD',1,0,85000,1200,30,100,200,2],
+['Kripto CFD','ETHUSD',1,'ETH','USD',1,0,3000,60,3,10,20,2],
+['Lainnya','LAINNYA',1e5,'unit','USD',1e-4,0,1,20,1,5,5,5]];
+const KRL=[['BTCUSDT','BTC',.001,85000,1200,150,1],['ETHUSDT','ETH',.01,3000,60,8,2],['SOLUSDT','SOL',.1,150,5,.4,3],['XRPUSDT','XRP',1,2.2,.08,.01,4],['LAINNYA','koin',.001,100,2,.2,4]];
+const INS={cfd:{},kr:{}};
+CFDL.forEach(([g,k,c,cu,q,u,bu,p,d,sp,ns,nl,dp])=>{INS.cfd[k]={g,k,c,cu,q,u,bu:!!bu,p,d,sp,ns,nl,dp,min:.01,st:.01}});
+KRL.forEach(([k,b,st,p,d,nl,dp])=>{INS.kr[k]={k,b,st,min:st,p,d,nl,dp}});
+const COMMON=['f-bal','f-rm','f-rv','f-ins','f-min','f-step','f-dir','f-im','f-en','f-sl','f-tp1','f-tp2','f-tp3','f-p1','f-p2','f-p3','f-lev','f-slip'];
+const FL={cfd:COMMON.concat(['f-cur','f-idr','f-so','f-con','f-q','f-u','f-ref','f-sp']),kr:COMMON.concat(['f-type','f-kq','f-mm','f-fee','f-mmr','f-fr','f-hrs'])};
+const DEF={
+cfd:{'f-bal':'5000','f-rm':'pct','f-rv':'1','f-ins':'XAUUSD','f-min':'0,01','f-step':'0,01','f-dir':'sell','f-im':'price','f-en':'3650','f-sl':'3660','f-tp1':'3630','f-tp2':'3610','f-tp3':'','f-p1':'50','f-p2':'50','f-p3':'','f-lev':'500','f-slip':'0','f-cur':'USD','f-idr':'10000','f-so':'50','f-con':'100','f-q':'USD','f-u':'1','f-ref':'','f-sp':'0,3'},
+kr:{'f-bal':'1000','f-rm':'pct','f-rv':'1','f-ins':'BTCUSDT','f-min':'0,001','f-step':'0,001','f-dir':'buy','f-im':'price','f-en':'85000','f-sl':'83800','f-tp1':'87400','f-tp2':'89800','f-tp3':'','f-p1':'50','f-p2':'50','f-p3':'','f-lev':'10','f-slip':'0','f-type':'fut','f-kq':'USDT','f-mm':'iso','f-fee':'0,05','f-mmr':'0,5','f-fr':'0,01','f-hrs':'24'}};
+const KEY='kalk-lot-v1';
+let st={cfd:Object.assign({},DEF.cfd),kr:Object.assign({},DEF.kr)},m='cfd',LV=null;
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.st){st.cfd=Object.assign({},DEF.cfd,s.st.cfd);st.kr=Object.assign({},DEF.kr,s.st.kr);if(s.m==='kr')m='kr'}}catch(e){}
+
+const num=v=>{let s=String(v==null?'':v).trim().replace(/\s/g,'');if(!s)return NaN;if(/[.,].*[.,]/.test(s)){const i=Math.max(s.lastIndexOf('.'),s.lastIndexOf(','));s=s.slice(0,i).replace(/[.,]/g,'')+'.'+s.slice(i+1)}else s=s.replace(',','.');return parseFloat(s)};
+const v=id=>num($(id).value);
+const fmt=(n,d)=>n.toLocaleString('id-ID',{maximumFractionDigits:d,minimumFractionDigits:0});
+const fx2=(n,d)=>n.toLocaleString('id-ID',{maximumFractionDigits:d,minimumFractionDigits:d});
+const dec=x=>{const s=String(x);if(s.includes('e-'))return +s.split('e-')[1];return (s.split('.')[1]||'').length};
+const rnd=(x,s)=>+x.toFixed(Math.min(dec(s),10));
+const fl=(x,s)=>rnd(Math.floor(x/s+1e-9)*s,s);
+const w=(n,d)=>String(+n.toFixed(d)).replace('.',',');
+const cur=()=>m==='cfd'?$('f-cur').value:$('f-kq').value;
+const money=n=>{const c=cur(),a=Math.abs(n),s=n<0?'−':'';if(c==='USD')return s+'$'+fx2(a,2);if(c==='IDR')return s+'Rp'+fmt(a,0);return s+fx2(a,2)+' '+c};
+const sm=n=>(n>0?'+':'')+money(n);
+const pc=x=>fmt(x*100,2)+'%';
+const SI=()=>INS[m][$('f-ins').value]||Object.values(INS[m])[0];
+
+const optionsFor=md=>{
+  if(md==='kr')return Object.values(INS.kr).map(o=>`<option value="${o.k}">${o.k==='LAINNYA'?'Lainnya (atur sendiri)':o.k}</option>`).join('');
+  const g={};Object.values(INS.cfd).forEach(o=>{(g[o.g]=g[o.g]||[]).push(o)});
+  return Object.keys(g).map(k=>`<optgroup label="${k}">${g[k].map(o=>`<option value="${o.k}">${o.k==='LAINNYA'?'Lainnya (atur sendiri)':o.k}</option>`).join('')}</optgroup>`).join('');
+};
+const read=()=>{FL[m].forEach(id=>{st[m][id]=$(id).value})};
+const save=()=>{read();try{localStorage.setItem(KEY,JSON.stringify({m,st}))}catch(e){}};
+const segsync=()=>{vLot.querySelectorAll('.sg[data-f]').forEach(g=>{const f=g.dataset.f,val=f==='mode'?m:$(f).value;g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===val))})};
+const write=()=>{
+  $('f-ins').innerHTML=optionsFor(m);
+  FL[m].forEach(id=>{const val=st[m][id];if(val!==undefined)$(id).value=val});
+  if(!INS[m][$('f-ins').value])$('f-ins').value=Object.keys(INS[m])[0];
+  vLot.dataset.m=m;segsync();labels();
+};
+const labels=()=>{
+  const S=SI(),c=cur(),dist=$('f-im').value==='dist',u=m==='cfd'?v('f-u'):1,un=m==='cfd'?(u<1?'pip':'harga'):c;
+  $('l-bal').textContent=`Saldo (${c})`;
+  $('l-rv').textContent=$('f-rm').value==='pct'?'Risiko (% saldo)':`Risiko (${c})`;
+  $('l-sl').textContent=dist?`SL (jarak, ${un})`:'SL (harga)';
+  [1,2,3].forEach(i=>{$('l-tp'+i).textContent=dist?`TP${i} (jarak, ${un})`:`TP${i} (harga)`});
+  $('l-slip').textContent=`Slippage SL (${un})`;$('l-sp').textContent=`Spread (${un})`;
+  $('w-idr').hidden=!(m==='cfd'&&c==='IDR');$('h-idr').hidden=$('w-idr').hidden;
+  const q=$('f-q').value,needRef=m==='cfd'&&q!=='USD'&&!S.bu;$('w-ref').hidden=!needRef;
+  if(needRef)$('l-ref').textContent=`Harga ${REF[q][0]} saat ini`;
+  const spot=m==='kr'&&$('f-type').value==='spot';vLot.querySelectorAll('.fut').forEach(e=>{e.hidden=spot});
+  $('l-min').textContent=m==='cfd'?'Lot minimum':`Ukuran minimum (${S.b})`;$('l-step').textContent=m==='cfd'?'Kelipatan lot':'Kelipatan ukuran';
+  $('specsum').textContent=m==='cfd'?`1 lot = ${fmt(v('f-con')||0,2)} ${S.cu} · kuotasi ${q} · ${u<1?'1 pip = '+$('f-u').value:'jarak dihitung dalam harga'} · lot min ${$('f-min').value}`:`Ukuran posisi dalam ${S.b} · minimum ${$('f-min').value} · kelipatan ${$('f-step').value}`;
+};
+const applyPreset=()=>{
+  const S=SI(),u=m==='cfd'?S.u:1,sgn=$('f-dir').value==='buy'?1:-1,dist=$('f-im').value==='dist',set=(id,val)=>{$(id).value=val};
+  set('f-min',w(S.min,4));set('f-step',w(S.st,4));set('f-slip','0');
+  if(m==='cfd'){set('f-con',String(S.c));set('f-q',S.q);set('f-u',w(S.u,4));set('f-sp',w(S.sp,4));set('f-ref',S.q!=='USD'&&!S.bu?REFDEF[S.q]:'')}
+  set('f-en',w(S.p,S.dp));
+  const dd=u<1?1:S.dp;
+  if(dist){set('f-sl',w(S.d,dd));set('f-tp1',w(2*S.d,dd));set('f-tp2',w(3*S.d,dd))}
+  else{set('f-sl',w(S.p-sgn*S.d*u,S.dp));set('f-tp1',w(S.p+sgn*2*S.d*u,S.dp));set('f-tp2',w(S.p+sgn*3*S.d*u,S.dp))}
+  set('f-tp3','');set('f-p1','50');set('f-p2','50');set('f-p3','');
+};
+const mirror=()=>{const E=v('f-en');if(!(E>0))return;const S=SI();['f-sl','f-tp1','f-tp2','f-tp3'].forEach(id=>{const x=v(id);if(isFinite(x))$(id).value=w(2*E-x,S.dp)})};
+const convertIM=to=>{
+  const E=v('f-en'),S=SI(),u=m==='cfd'?v('f-u'):1,sgn=$('f-dir').value==='buy'?1:-1;if(!(E>0)||!(u>0))return;
+  const dd=u<1?1:S.dp;
+  ['f-sl','f-tp1','f-tp2','f-tp3'].forEach(id=>{const x=v(id);if(!isFinite(x))return;const isSL=id==='f-sl';
+    if(to==='dist')$(id).value=w(Math.abs(x-E)/u,dd);
+    else $(id).value=w(isSL?E-sgn*x*u:E+sgn*x*u,S.dp)});
+};
+const alloc=(tot,list,s)=>{const sum=list.reduce((a,t)=>a+t.pct,0);let rem=tot;return list.map((t,j)=>{let q=j===list.length-1?rem:fl(tot*t.pct/sum,s);q=Math.min(q,rem);rem=rnd(rem-q,s);return Object.assign({},t,{q:rnd(q,s)})})};
+
+const calc=()=>{
+  save();
+  const S=SI(),E=v('f-en'),sgn=$('f-dir').value==='buy'?1:-1,dist=$('f-im').value==='dist';
+  const u=m==='cfd'?v('f-u'):1,bal=v('f-bal'),rv=v('f-rv'),risk=$('f-rm').value==='pct'?bal*rv/100:rv;
+  const step=v('f-step'),mn=v('f-min'),err=[],wr=[];
+  if(!(bal>0))err.push('Isi saldo akun.');
+  if(!(risk>0))err.push('Isi besar risiko.');
+  if(!(E>0))err.push('Isi harga entry.');
+  if(m==='cfd'&&!(u>0))err.push('Isi satuan jarak di spesifikasi.');
+  const slIn=v('f-sl'),SL=dist?E-sgn*slIn*u:slIn;
+  if(E>0&&(!isFinite(SL)||(E-SL)*sgn<=0))err.push(`Stop loss harus di ${sgn>0?'bawah':'atas'} harga entry untuk posisi ${sgn>0?'Buy':'Sell'}.`);
+  if(!(step>0)||!(mn>0))err.push('Isi ukuran minimum dan kelipatannya di spesifikasi.');
+  const spot=m==='kr'&&$('f-type').value==='spot';
+  if(spot&&sgn<0)err.push('Pasar spot hanya bisa Buy. Pilih Futures untuk Sell.');
+  let conv=1,fxr=1,vpl=0;const lev=spot?1:v('f-lev');
+  if(!spot&&!(lev>0))err.push('Isi leverage.');
+  if(m==='cfd'){
+    const q=$('f-q').value;fxr=$('f-cur').value==='IDR'?v('f-idr'):1;if(!(fxr>0))err.push('Isi kurs USD/IDR akun.');
+    if(q!=='USD'){if(S.bu&&E>0)conv=1/E;else{const r=v('f-ref');if(!(r>0))err.push(`Isi harga ${REF[q][0]} untuk konversi.`);conv=REF[q][1]?1/r:r}}
+    if(!(v('f-con')>0))err.push('Isi ukuran kontrak.');
+    vpl=v('f-con')*conv*fxr;
+  }
+  if(err.length){renderErr(err);return}
+  let tps=[1,2,3].map(i=>{const s=$('f-tp'+i).value.trim();if(!s)return null;const x=num(s);if(!isFinite(x))return null;return {i,p:dist?E+sgn*x*u:x,pct:Math.max(0,v('f-p'+i)||0)}}).filter(Boolean);
+  const bad=tps.filter(t=>(t.p-E)*sgn<=0);if(bad.length)wr.push(`TP${bad.map(t=>t.i).join(', TP')} berada di sisi yang salah dan diabaikan.`);
+  tps=tps.filter(t=>(t.p-E)*sgn>0);
+  if(tps.length&&tps.every(t=>!t.pct))tps.forEach(t=>{t.pct=100/tps.length});
+  tps=tps.filter(t=>t.pct>0);
+  const psum=tps.reduce((a,t)=>a+t.pct,0);if(tps.length&&Math.abs(psum-100)>.01)wr.push(`Persentase TP berjumlah ${fmt(psum,1)}%, dibagi proporsional menjadi 100%.`);
+  const dSL=Math.abs(E-SL),slp=(v('f-slip')||0)*u,dp=S.dp,fp=p=>fx2(p,dp);
+  let size,raw,below=false,lossN,lossW,margin,extreme=null,exName='',mets=[],rows=[],al=[],all=null,be=null,sizeTxt,unitTxt;
+  if(m==='cfd'){
+    const spc=(v('f-sp')||0)*u,dW=dSL+spc+slp;
+    raw=risk/(dW*vpl);size=fl(raw,step);if(size<mn){below=true;size=mn}
+    const sc=spc*vpl*size;lossN=dSL*vpl*size+sc;lossW=dW*vpl*size;
+    margin=size*v('f-con')*E*conv*fxr/lev;
+    const so=(v('f-so')||0)/100,soD=(bal-so*margin)/(size*vpl);
+    if(soD>0){extreme=E-sgn*soD;exName='Stop out'}
+    al=alloc(size,tps,step);al.forEach(t=>{t.pl=Math.abs(t.p-E)*vpl*t.q});
+    if(al.length){all=al.reduce((a,t)=>a+t.pl,0)-sc;be=al[0].pl-sc}
+    unitTxt='lot';sizeTxt=`${fx2(size,dec(step))} lot${$('f-cur').value==='USC'?' cent':''}`;
+    if(margin>bal)wr.push('Margin yang dibutuhkan melebihi saldo. Turunkan lot atau naikkan leverage.');
+    if(soD<=dSL+slp)wr.push('Stop out terjadi sebelum SL tersentuh. Posisi ini terlalu besar untuk saldo Anda.');
+    mets=[[u<1?'Nilai 1 pip / lot':'Nilai gerak 1,00 / lot',money(u*vpl)],['Jarak SL',u<1?fmt(dSL/u,1)+' pip':fp(dSL)],[`Margin (${pc(margin/bal)} saldo)`,money(margin)],['Risk : reward',all!=null?'1 : '+fmt(all/lossN,2):'—'],['Profit semua TP',all!=null?sm(all):'—'],['Stop out ≈',extreme!=null?fp(extreme):'langsung']];
+  }else{
+    const fee=(v('f-fee')||0)/100,mmr=(v('f-mmr')||0)/100,per=dSL+slp+(E+SL)*fee;
+    raw=risk/per;size=fl(raw,step);if(size<mn){below=true;size=mn}
+    let capped=false;
+    if(spot){const mx=fl(bal/(E*(1+fee)),step);if(size>mx){size=mx;capped=true}}
+    if(!(size>0)){renderErr(['Modal tidak cukup untuk membeli ukuran minimum.']);return}
+    const notional=size*E;margin=spot?notional*(1+fee):notional/lev;
+    lossN=size*(dSL+(E+SL)*fee);lossW=size*per;
+    if(!spot){const lq=$('f-mm').value==='iso'?E*(1-sgn/lev+sgn*mmr):E-sgn*(bal-notional*mmr)/size;if(lq>0){extreme=lq;exName='Likuidasi'}}
+    const Lmax=Math.max(1,Math.floor(1/(dSL/E+mmr)));
+    al=alloc(size,tps,step);al.forEach(t=>{t.pl=t.q*(Math.abs(t.p-E)-(E+t.p)*fee)});
+    if(al.length){all=al.reduce((a,t)=>a+t.pl,0);be=al[0].pl-(size-al[0].q)*2*E*fee}
+    unitTxt=S.b;sizeTxt=`${fx2(size,dec(step))} ${S.b}`;
+    if(capped)wr.push('Modal tidak cukup untuk ukuran ideal, jadi ukuran dibatasi modal dan risikonya lebih kecil dari batas.');
+    if(!spot&&margin>bal)wr.push('Margin melebihi modal. Naikkan leverage atau kecilkan posisi.');
+    if(extreme!=null&&(extreme-SL)*sgn>=0)wr.push(`Likuidasi (≈${fp(extreme)}) datang sebelum SL. Turunkan leverage ke maksimal ${Lmax}×.`);
+    const hrs=v('f-hrs')||0,fr=(v('f-fr')||0)/100,fund=spot?0:-sgn*notional*fr*hrs/8;
+    if(!spot&&hrs>0&&fr!==0)rows.push([`Funding ${fmt(hrs,1)} jam (perkiraan)`,fund]);
+    mets=spot?[['Nilai posisi',money(notional)],['Sisa modal',money(bal-margin)],['Risk : reward',all!=null?'1 : '+fmt(all/lossN,2):'—'],['Profit semua TP',all!=null?sm(all):'—'],['Jarak SL',fp(dSL)],['Fee masuk + keluar di SL',money(size*(E+SL)*fee)]]
+      :[['Nilai posisi',money(notional)],[`Margin (${pc(margin/bal)} modal)`,money(margin)],['Risk : reward',all!=null?'1 : '+fmt(all/lossN,2):'—'],['Profit semua TP',all!=null?sm(all):'—'],['Likuidasi ≈',extreme!=null?fp(extreme):'tidak tercapai'],['Leverage maks. aman',Lmax+'×']];
+  }
+  if(below)wr.push(`Ukuran minimum ${fmt(mn,dec(step))} membuat risiko terburuk ${money(lossW)}, di atas batas ${money(risk)}.`);
+  if(lossW/bal>.02)wr.push('Risiko terburuk di atas 2% saldo. Banyak trader membatasi 1–2% per posisi.');
+  if(al.some(t=>t.q<=0))wr.push('Ukuran posisi terlalu kecil untuk dibagi ke semua TP.');
+  const sr=slp>0?[['Kena SL tepat di level',-lossN],['Kena SL + slippage (terburuk)',-lossW]]:[[m==='cfd'?'Kena SL (termasuk spread)':'Kena SL (termasuk fee)',-lossN]];
+  al.forEach(t=>sr.push([`TP${t.i} · ${fp(t.p)} · tutup ${fx2(t.q,dec(step))} ${unitTxt} · ${fmt(Math.abs(t.p-E)/dSL,1)}R`,t.pl]));
+  if(al.length>1)sr.push(['TP1 lalu sisa ditutup di entry',be]);
+  if(al.length)sr.push(['Semua TP tercapai',all]);
+  rows=sr.concat(rows);
+  window.MR_last={ins:$('f-ins').value==='LAINNYA'?'':$('f-ins').value,dir:sgn>0?'buy':'sell',lot:size,en:E,sl:SL,tp:al.length?al[al.length-1].p:null,risk:lossW,dp};
+  $('o-top').innerHTML=`<div class="big"><div class="lbl">${m==='cfd'?'Ukuran lot':'Ukuran posisi'}</div><div class="val">${sizeTxt}</div><div class="rk">Risiko terburuk <b>${money(-lossW)}</b> (${pc(lossW/bal)} saldo)${slp>0?' · tanpa slippage '+money(-lossN):''}</div><div class="raw">Hitungan mentah ${fmt(raw,5)} ${unitTxt}, dibulatkan ke bawah.</div></div>
+  ${wr.length?`<div class="warn"><ul>${wr.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:''}
+  <div class="mets">${mets.map(([n,val])=>`<div class="met"><div class="n">${n}</div><div class="v">${val}</div></div>`).join('')}</div>
+  <div class="qk"><button type="button" class="pri" data-go="jurnal" data-fromcalc>Catat posisi ini ke jurnal</button></div>`;
+  $('o-scn').innerHTML=`<table class="scn"><tbody>${rows.map(([n,val])=>`<tr><td>${n}</td><td class="n${val<0?' neg':''}">${sm(val)}</td><td class="p">${sg2(val/bal)}</td></tr>`).join('')}</tbody></table>`;
+  const lv=[{p:E,n:'Entry',c:'en'},{p:SL,n:'SL',c:'sl',a:-lossN}];
+  if(slp>0)lv.push({p:SL-sgn*slp,n:'SL + slippage',c:'sl dash',a:-lossW});
+  al.forEach(t=>lv.push({p:t.p,n:`TP${t.i} · ${fmt(t.pct,0)}%`,c:'tp',a:t.pl}));
+  const ps=lv.map(l=>l.p),lo=Math.min(...ps),hi=Math.max(...ps),span=hi-lo||E*.01;let note='';
+  if(extreme!=null){if(extreme>=lo-1.5*span&&extreme<=hi+1.5*span)lv.push({p:extreme,n:exName,c:'sl dash x'});else note=`${exName} ≈ ${fp(extreme)}, jauh di luar skala gambar.`}
+  $('o-note').textContent=note||'Zona merah muda: kerugian bila SL tersentuh. Zona gelap tipis: ruang profit sampai TP terjauh.';
+  LV={lv,E,SL:lv.find(l=>l.n==='SL + slippage')?SL-sgn*slp:SL,far:al.length?al.reduce((a,t)=>Math.abs(t.p-E)>Math.abs(a-E)?t.p:a,E):E,fp};
+  drawLad();
+  bar.innerHTML=`<div><b>${sizeTxt}</b><span>Risiko terburuk ${money(-lossW)}</span></div><button type="button" data-res>Hasil</button>`;
+};
+const sg2=x=>(x>0?'+':x<0?'−':'')+fmt(Math.abs(x)*100,2)+'%';
+const renderErr=err=>{
+  $('o-top').innerHTML=`<div class="big"><div class="lbl">Ukuran posisi</div><div class="val">—</div><div class="rk">Lengkapi data di kiri.</div></div><div class="warn"><ul>${err.map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
+  $('o-scn').innerHTML='';$('o-note').textContent='';LV=null;lad.innerHTML='';
+  bar.innerHTML=`<div><b>—</b><span>${err[0]}</span></div><button type="button" data-res>Hasil</button>`;
+};
+const drawLad=()=>{
+  const W=lad.clientWidth,H=lad.clientHeight;if(!W||!LV)return;
+  const {lv,E,SL,far,fp}=LV,ps=lv.map(l=>l.p),lo=Math.min(...ps),hi=Math.max(...ps),pad=(hi-lo)*.08||1,top=16,bot=12;
+  const y=p=>top+(hi+pad-p)/((hi+pad)-(lo-pad))*(H-top-bot);
+  let s=`<rect class="lz" x="0" y="${Math.min(y(E),y(SL))}" width="${W}" height="${Math.abs(y(E)-y(SL))}"/>`;
+  if(far!==E)s+=`<rect class="pz" x="0" y="${Math.min(y(E),y(far))}" width="${W}" height="${Math.abs(y(E)-y(far))}"/>`;
+  const items=lv.map(l=>({l,y:y(l.p),ty:y(l.p)-6})).sort((a,b)=>a.y-b.y);
+  for(let i=1;i<items.length;i++)if(items[i].ty<items[i-1].ty+17)items[i].ty=items[i-1].ty+17;
+  if(items.length&&items[items.length-1].ty>H-4){items[items.length-1].ty=H-4;for(let i=items.length-2;i>=0;i--)if(items[i].ty>items[i+1].ty-17)items[i].ty=items[i+1].ty-17}
+  items.forEach(({l,y:yy,ty})=>{
+    const neg=l.a!=null&&l.a<0||/Stop|Likuid/.test(l.n);
+    s+=`<line class="ll ${l.c}" x1="0" x2="${W}" y1="${yy}" y2="${yy}"/>`;
+    s+=`<text class="lt b${neg?' neg':''}" x="6" y="${ty}">${l.n}</text>`;
+    s+=`<text class="lt${neg?' neg':''}" x="${W-6}" y="${ty}" text-anchor="end">${fp(l.p)}${l.a!=null?' · '+sm(l.a):''}</text>`;
+  });
+  lad.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Peta harga posisi">${s}</svg>`;
+};
+
+const setMode=(md,push)=>{
+  if(md!==m){read();m=md;write()}else{vLot.dataset.m=m;segsync();labels()}
+  if(push)try{history.replaceState(null,'','#'+(m==='kr'?'lot-kripto':'lot'))}catch(e){}
+  calc();
+};
+const onSeg=(f,val)=>{
+  if(f==='mode'){setMode(val,true);return}
+  const el=$(f);if(el.value===val)return;
+  if(f==='f-dir'&&$('f-im').value==='price'){el.value=val;mirror()}
+  else if(f==='f-im'){convertIM(val);el.value=val}
+  else el.value=val;
+  segsync();labels();calc();
+};
+vLot.addEventListener('click',ev=>{
+  const b=ev.target.closest('.sg button');if(b){onSeg(b.parentElement.dataset.f,b.dataset.v);return}
+  const lv=ev.target.closest('[data-lev]');if(lv){$('f-lev').value=lv.dataset.lev;calc();return}
+  const ac=ev.target.closest('[data-act]');
+  if(ac){const S=SI();if(m==='cfd'){$('f-sp').value=w(ac.dataset.act==='news'?S.ns:S.sp,4);$('f-slip').value=ac.dataset.act==='news'?w(S.nl,4):'0'}else{$('f-slip').value=ac.dataset.act==='news'?w(S.nl,4):'0'}calc()}
+});
+form.addEventListener('submit',ev=>ev.preventDefault());
+form.addEventListener('input',ev=>{if(ev.target.id==='f-ins')return;if(['f-u','f-con','f-min','f-step','f-q'].includes(ev.target.id))labels();calc()});
+$('f-ins').addEventListener('change',()=>{applyPreset();labels();calc()});
+$('f-q').addEventListener('change',()=>{labels();calc()});
+bar.addEventListener('click',ev=>{if(ev.target.closest('[data-res]'))$('out').scrollIntoView({behavior:'smooth',block:'start'})});
+new ResizeObserver(()=>drawLad()).observe(lad);
+
+const VW=['peta','lot','cek','jurnal'];
+const navsync=v=>{document.querySelectorAll('[data-go]').forEach(b=>{if(b.classList.contains('nv')||b.parentElement.classList.contains('tabs'))b.setAttribute('aria-current',b.dataset.go===v?'page':'false')})};
+const show=(v,kr)=>{
+  VW.forEach(x=>{$('v-'+x).hidden=x!==v});body.classList.toggle('onlot',v==='lot');navsync(v);
+  if(v==='lot')setMode(kr?'kr':m,false);
+  document.dispatchEvent(new CustomEvent('mr-view',{detail:v}));
+};
+const route=()=>{const h=location.hash.slice(1);if(h==='lot'||h==='lot-kripto')show('lot',h==='lot-kripto');else if(h==='cek'||h==='jurnal')show(h);else show('peta')};
+window.addEventListener('hashchange',route);
+document.addEventListener('click',ev=>{
+  const g=ev.target.closest('[data-go]');
+  if(g){ev.preventDefault();const go=g.dataset.go,h=go==='lot'?(m==='kr'?'lot-kripto':'lot'):go;if(location.hash.slice(1)===h)route();else location.hash=h;window.scrollTo(0,0);return}
+  const t=ev.target.closest('[data-to]');
+  if(t){show('peta');try{history.replaceState(null,'','#peta')}catch(e){}const el=$(t.dataset.to);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}
+});
+write();
+route();
+}
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const RL=window.MR_R||[];
+const SIG={ismm:[1.5,1],isms:[1.8,1],claims:[12,-1],adp:[40,1],jolts:[.3,1],nfp:[75,1],cpi:[.1,1],pce:[.07,1]};
+const num=v=>{let s=String(v==null?'':v).trim().replace(/\s/g,'').replace(/^−/,'-');if(!s)return NaN;if(/[.,].*[.,]/.test(s)){const i=Math.max(s.lastIndexOf('.'),s.lastIndexOf(','));s=s.slice(0,i).replace(/[.,]/g,'')+'.'+s.slice(i+1)}else s=s.replace(',','.');return parseFloat(s)};
+const fmt=(n,d)=>n.toLocaleString('id-ID',{maximumFractionDigits:d});
+const f2=n=>n.toLocaleString('id-ID',{minimumFractionDigits:2,maximumFractionDigits:2});
+const sm=n=>(n>0?'+':n<0?'−':'')+f2(Math.abs(n));
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const w=(n,d)=>n==null||!isFinite(n)?'':String(+(+n).toFixed(d)).replace('.',',');
+const loadA=k=>{try{const v=JSON.parse(localStorage.getItem(k)||'[]');return Array.isArray(v)?v:[]}catch(e){return []}};
+const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+const KJ='mr-jurnal-v1',KP='mr-rencana-v1',KD='mr-rencana-draft';
+let J=loadA(KJ),PL=loadA(KP),editJ=null,curP=null;
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fdate=s=>{const d=new Date(s+'T00:00:00');return isNaN(d)?s:d.toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short',year:'numeric'})};
+const relS=id=>{const r=RL.find(x=>x.id===id);return r?r.s:id==='lain'?'Rilis lain':'Tanpa news'};
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+let tt;const toast=t=>{const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>{el.hidden=true},2200)};
+
+const syncSeg=(root,attr)=>root.querySelectorAll(`.sg[${attr}]`).forEach(g=>{const val=$(g.getAttribute(attr)).value;g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===val))});
+const segs=(root,attr,cb)=>root.addEventListener('click',e=>{const b=e.target.closest(`.sg[${attr}] button`);if(!b)return;const inp=$(b.parentElement.getAttribute(attr));inp.value=inp.value===b.dataset.v?'':b.dataset.v;syncSeg(root,attr);cb()});
+
+/* ---------- Rencana News ---------- */
+const RULES=['Jadwal dan konsensus final sudah dicek di kalender ekonomi.','Tahu rezim Fed saat ini dan komponen mana yang paling penting.','Sudah cek apakah hasilnya sudah dihargai pasar (FedWatch, yield 2 tahun).','Lot dihitung dengan spread dan slippage mode news.','SL dipasang di platform, bukan hanya di kepala.','Tidak membuka posisi baru dalam 2 menit sebelum rilis.','Menunggu 1–5 menit atau konfirmasi candle setelah rilis.','Siap tidak trading bila skenario tidak jelas.'];
+const pf=$('pf');
+$('p-rel').innerHTML=RL.map(r=>`<option value="${r.id}">${esc(r.name)}</option>`).join('');
+$('p-rules').innerHTML=RULES.map((t,i)=>`<label class="ck"><input type="checkbox" data-r="${i}"><span>${t}</span></label>`).join('');
+const PF=['p-rel','p-date','p-prev','p-cons','p-act','p-reg','p-dxy','p-y10','p-fw','p-ret','p-hawk','p-dove','p-flat','p-lvl','p-risk','p-eval'];
+const readP=()=>{const o={};PF.forEach(k=>{o[k]=$(k).value});o.rules=[...pf.querySelectorAll('[data-r]')].map(c=>c.checked);return o};
+const fillP=o=>{
+  PF.forEach(k=>{$(k).value=o&&o[k]!=null?o[k]:''});
+  pf.querySelectorAll('[data-r]').forEach((c,i)=>{c.checked=!!(o&&o.rules&&o.rules[i])});
+  if(!$('p-rel').value)$('p-rel').value='nfp';
+  if(!$('p-date').value)$('p-date').value=today();
+  if(!$('p-risk').value)$('p-risk').value='0,5';
+  syncSeg(pf,'data-p');pStatus();
+};
+const pStatus=()=>{
+  const o=readP(),r=RL.find(x=>x.id===o['p-rel']),n=o.rules.filter(Boolean).length,N=RULES.length;
+  let sx='';const a=num(o['p-act']),c=num(o['p-cons']),sg=SIG[o['p-rel']];
+  if(sg&&isFinite(a)&&isFinite(c)){const z=sg[1]*(a-c)/sg[0],az=Math.abs(z);sx=`<div class="rk">Kejutan ${z>0?'+':z<0?'−':''}${fmt(az,2)}σ · ${az<.5?'sesuai perkiraan, arah netral':az<1.5?'sedang':'besar'}${az<.5?'':z>0?' · hawkish, teori: emas turun':' · dovish, teori: emas naik'}</div>`}
+  $('p-status').innerHTML=`<div class="lbl">${r?esc(r.name):''}${o['p-date']?' · '+fdate(o['p-date']):''}</div><div class="val sm">${n}/${N} aturan</div><div class="rk">${n===N?'Semua aturan tercentang. Eksekusi hanya sesuai skenario.':'Belum siap entry. Lengkapi aturan di kiri.'}</div>${sx}<div class="raw">${r?esc(r.when):''}${curP?' · sedang mengedit rencana tersimpan':''}</div>`;
+};
+const renderPL=()=>{
+  const l=PL.slice().sort((a,b)=>(b['p-date']||'').localeCompare(a['p-date']||'')||b.ts-a.ts);
+  $('p-list').innerHTML=l.length?l.map(p=>{const n=(p.rules||[]).filter(Boolean).length;return `<div class="pi${p.id===curP?' on':''}"><button type="button" class="op" data-pid="${p.id}">${esc(relS(p['p-rel']))} · ${esc(fdate(p['p-date']||''))}<span>${n}/${RULES.length} aturan${p['p-cons']?' · konsensus '+esc(p['p-cons']):''}${p['p-act']?' · aktual '+esc(p['p-act']):''}</span></button><button type="button" class="del" data-pdel="${p.id}">Hapus</button></div>`}).join(''):'<p class="empty">Belum ada rencana tersimpan.</p>';
+};
+const draft=()=>{try{localStorage.setItem(KD,JSON.stringify({cur:curP,o:readP()}))}catch(e){}};
+pf.addEventListener('input',()=>{pStatus();draft()});
+pf.addEventListener('change',()=>{pStatus();draft()});
+pf.addEventListener('submit',e=>e.preventDefault());
+segs(pf,'data-p',()=>{pStatus();draft()});
+document.addEventListener('click',e=>{
+  const a=e.target.closest('[data-pact]');
+  if(a){
+    if(a.dataset.pact==='save'){const o=readP();o.ts=Date.now();const i=PL.findIndex(p=>p.id===curP);if(i>=0){o.id=curP;PL[i]=o}else{o.id=uid();PL.push(o);curP=o.id}toast(put(KP,PL)?'Rencana tersimpan':'Gagal menyimpan: penyimpanan browser penuh atau diblokir');draft();renderPL();pStatus()}
+    else{curP=null;fillP(null);draft();renderPL();window.scrollTo(0,0)}
+    return;
+  }
+  const op=e.target.closest('[data-pid]');
+  if(op){const p=PL.find(x=>x.id===op.dataset.pid);if(p){curP=p.id;fillP(p);draft();renderPL();window.scrollTo(0,0)}return}
+  const del=e.target.closest('[data-pdel]');
+  if(del){if(confirm('Hapus rencana ini?')){PL=PL.filter(p=>p.id!==del.dataset.pdel);if(curP===del.dataset.pdel)curP=null;put(KP,PL);renderPL();pStatus()}}
+});
+// "Hitung lot (mode news)": carry the plan's max risk into the calculator, then apply news spread/slippage
+document.addEventListener('click',e=>{
+  if(!e.target.closest('[data-news]'))return;
+  const lot=$('v-lot'),r=num($('p-risk').value);
+  const pct=lot.querySelector('.sg[data-f=f-rm] [data-v=pct]');if(pct)pct.click();
+  if(r>0){$('f-rv').value=w(r,2)}
+  const nb=lot.querySelector('[data-act=news]');if(nb)nb.click();
+},true);
+
+/* ---------- Jurnal ---------- */
+const jf=$('jf');
+$('j-news').innerHTML='<option value="">Tanpa news</option>'+RL.map(r=>`<option value="${r.id}">${esc(r.s)}</option>`).join('')+'<option value="lain">Rilis lain</option>';
+const JFd=['j-date','j-ins','j-dir','j-news','j-lot','j-en','j-ex','j-sl','j-tp','j-risk','j-pl','j-plan','j-emo','j-note'];
+const KEYS={'j-date':'date','j-ins':'ins','j-dir':'dir','j-news':'news','j-lot':'lot','j-en':'en','j-ex':'ex','j-sl':'sl','j-tp':'tp','j-risk':'risk','j-pl':'pl','j-plan':'plan','j-emo':'emo','j-note':'note'};
+const NUMK=['lot','en','ex','sl','tp','risk','pl'];
+const fillJ=o=>{JFd.forEach(id=>{const k=KEYS[id],v=o?o[k]:'';$(id).value=v==null||v===''?'':NUMK.includes(k)?w(v,6):v});if(!$('j-date').value)$('j-date').value=today();syncSeg(jf,'data-j');$('j-ft').textContent=editJ?'Edit trade':'Catat trade';$('j-cancel').textContent=editJ?'Batal edit':'Kosongkan';$('j-msg').textContent=''};
+segs(jf,'data-j',()=>{});
+jf.addEventListener('submit',e=>e.preventDefault());
+const stats=()=>{
+  const n=J.length,win=J.filter(t=>t.pl>0),los=J.filter(t=>t.pl<0),gw=win.reduce((a,t)=>a+t.pl,0),gl=-los.reduce((a,t)=>a+t.pl,0),tot=gw-gl;
+  const rr=J.filter(t=>t.risk>0),avgR=rr.length?rr.reduce((a,t)=>a+t.pl/t.risk,0)/rr.length:null;
+  const py=J.filter(t=>t.plan==='ya'),pn=J.filter(t=>t.plan==='tidak'),sum=l=>l.reduce((a,t)=>a+t.pl,0);
+  const m=[['Jumlah trade',fmt(n,0)],['Win rate',n?fmt(win.length/n*100,1)+'%':'—'],['Total hasil',n?sm(tot):'—'],['Profit factor',gl>0?fmt(gw/gl,2):gw>0?'∞':'—'],['Rata-rata R',avgR!=null?(avgR>0?'+':'')+fmt(avgR,2)+'R':'—'],['Rata-rata menang / kalah',win.length&&los.length?f2(gw/win.length)+' / '+f2(gl/los.length):'—'],[`Ikut rencana (${py.length})`,py.length?sm(sum(py)):'—'],[`Langgar rencana (${pn.length})`,pn.length?sm(sum(pn)):'—']];
+  $('j-stats').innerHTML=m.map(([a,b])=>`<div class="met"><div class="n">${a}</div><div class="v${/^−/.test(b)?' neg':''}">${b}</div></div>`).join('');
+};
+const sorted=()=>J.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'')||a.ts-b.ts);
+const curve=()=>{
+  const el=$('j-curve'),W=el.clientWidth,H=el.clientHeight;if(!W)return;
+  const l=sorted();if(l.length<2){el.innerHTML='<p class="empty">Kurva muncul setelah ada minimal 2 trade.</p>';return}
+  let c=0;const pts=[0].concat(l.map(t=>c+=t.pl)),lo=Math.min(0,...pts),hi=Math.max(0,...pts),sp=hi-lo||1,pl=8,pr=8,pt=14,pb=18;
+  const x=i=>pl+i/(pts.length-1)*(W-pl-pr),y=v=>pt+(hi-v)/sp*(H-pt-pb);
+  const last=pts[pts.length-1];
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Kurva hasil kumulatif, akhir ${sm(last)}"><line class="cz" x1="${pl}" x2="${W-pr}" y1="${y(0)}" y2="${y(0)}"/><polyline class="cl" points="${pts.map((v,i)=>x(i).toFixed(1)+','+y(v).toFixed(1)).join(' ')}"/><circle class="cd" cx="${x(pts.length-1)}" cy="${y(last)}" r="4"/><text class="ct" x="${W-pr}" y="${Math.max(12,y(last)-8)}" text-anchor="end">${sm(last)}</text><text class="ct" x="${pl}" y="${H-3}">${esc(fdate(l[0].date))}</text><text class="ct" x="${W-pr}" y="${H-3}" text-anchor="end">${l.length} trade</text></svg>`;
+};
+const newsT=()=>{
+  if(!J.length){$('j-news-t').innerHTML='<p class="empty">Belum ada data.</p>';return}
+  const g={};J.forEach(t=>{const k=t.news||'';(g[k]=g[k]||[]).push(t)});
+  const rows=Object.keys(g).map(k=>{const l=g[k],p=l.reduce((a,t)=>a+t.pl,0);return {k,n:l.length,w:l.filter(t=>t.pl>0).length/l.length,p}}).sort((a,b)=>b.p-a.p);
+  $('j-news-t').innerHTML=`<table class="scn"><tbody>${rows.map(r=>`<tr><td>${esc(relS(r.k))}<br><span class="jm">${r.n} trade · menang ${fmt(r.w*100,0)}%</span></td><td class="n${r.p<0?' neg':''}">${sm(r.p)}</td></tr>`).join('')}</tbody></table>`;
+};
+const listJ=()=>{
+  const l=sorted().reverse();
+  $('j-list').innerHTML=l.length?l.map(t=>{const R=t.risk>0?` · ${t.pl/t.risk>0?'+':''}${fmt(t.pl/t.risk,2)}R`:'';const meta=[relS(t.news||''),t.emo,t.plan==='ya'?'sesuai rencana':t.plan==='tidak'?'melanggar rencana':''].filter(Boolean).join(' · ');
+    return `<div class="jrow"><div class="jh"><span>${esc(fdate(t.date))} · ${esc(t.ins||'—')} ${t.dir==='buy'?'Buy':t.dir==='sell'?'Sell':''} ${t.lot!=null?esc(w(t.lot,4)):''}</span><span class="${t.pl<0?'neg':''}">${sm(t.pl)}${R}</span></div><div class="jm">${esc(meta)}${t.en!=null?' · entry '+esc(w(t.en,5)):''}${t.ex!=null?' → '+esc(w(t.ex,5)):''}</div>${t.note?`<p class="jn">${esc(t.note)}</p>`:''}<div class="ja"><button type="button" data-jedit="${t.id}">Edit</button><button type="button" data-jdel="${t.id}">Hapus</button></div></div>`}).join(''):'<p class="empty">Belum ada trade. Catat posisi pertama di formulir, atau tekan "Catat posisi ini ke jurnal" di Kalkulator Lot.</p>';
+};
+const renderJ=()=>{stats();curve();newsT();listJ()};
+const dl=(name,text,type)=>{const b=new Blob([text],{type});const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)};
+const csvq=v=>{const s=v==null?'':String(v);return /[;"\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+document.addEventListener('click',e=>{
+  const a=e.target.closest('[data-jact]');
+  if(a){
+    const k=a.dataset.jact;
+    if(k==='save'){
+      const o={};JFd.forEach(id=>{const key=KEYS[id],v=$(id).value.trim();o[key]=NUMK.includes(key)?(v===''?null:num(v)):v});
+      NUMK.forEach(key=>{if(o[key]!=null&&!isFinite(o[key]))o[key]=null});
+      if(!o.date){$('j-msg').textContent='Isi tanggal trade.';return}
+      if(o.pl==null){$('j-msg').textContent='Isi hasil P/L (minus untuk rugi).';return}
+      o.ins=o.ins.toUpperCase();
+      if(editJ){const i=J.findIndex(t=>t.id===editJ);o.id=editJ;o.ts=i>=0?J[i].ts:Date.now();if(i>=0)J[i]=o;else J.push(o)}else{o.id=uid();o.ts=Date.now();J.push(o)}
+      toast(put(KJ,J)?(editJ?'Perubahan tersimpan':'Trade tercatat'):'Gagal menyimpan: penyimpanan browser penuh atau diblokir');
+      editJ=null;fillJ(null);renderJ();
+    }else if(k==='clear'){editJ=null;fillJ(null)}
+    else if(k==='json'){dl(`meja-riset-cadangan-${today()}.json`,JSON.stringify({app:'meja-riset',versi:1,dibuat:new Date().toISOString(),jurnal:J,rencana:PL},null,1),'application/json')}
+    else if(k==='csv'){const H=['Tanggal','Instrumen','Arah','Lot','Entry','Keluar','SL','TP','Risiko','Hasil','R','Rilis','Sesuai rencana','Emosi','Catatan'];const rows=sorted().map(t=>[t.date,t.ins,t.dir,w(t.lot,6),w(t.en,6),w(t.ex,6),w(t.sl,6),w(t.tp,6),w(t.risk,2),w(t.pl,2),t.risk>0?w(t.pl/t.risk,2):'',relS(t.news||''),t.plan,t.emo,t.note].map(csvq).join(';'));dl(`meja-riset-jurnal-${today()}.csv`,'﻿'+[H.join(';')].concat(rows).join('\r\n'),'text/csv')}
+    return;
+  }
+  const ed=e.target.closest('[data-jedit]');
+  if(ed){const t=J.find(x=>x.id===ed.dataset.jedit);if(t){editJ=t.id;fillJ(t);jf.scrollIntoView({behavior:'smooth',block:'start'})}return}
+  const dj=e.target.closest('[data-jdel]');
+  if(dj){if(confirm('Hapus trade ini dari jurnal?')){J=J.filter(t=>t.id!==dj.dataset.jdel);if(editJ===dj.dataset.jdel){editJ=null;fillJ(null)}put(KJ,J);renderJ()}}
+});
+$('j-imp').addEventListener('change',ev=>{
+  const f=ev.target.files&&ev.target.files[0];if(!f)return;
+  const rd=new FileReader();
+  rd.onload=()=>{
+    try{
+      const d=JSON.parse(rd.result);if(!d||!Array.isArray(d.jurnal))throw 0;
+      const mj=new Map(J.map(t=>[t.id,t]));d.jurnal.forEach(t=>{if(t&&t.id&&typeof t.pl==='number')mj.set(t.id,t)});
+      const mp=new Map(PL.map(p=>[p.id,p]));(Array.isArray(d.rencana)?d.rencana:[]).forEach(p=>{if(p&&p.id)mp.set(p.id,p)});
+      const nj=mj.size-J.length,np=mp.size-PL.length;J=[...mj.values()];PL=[...mp.values()];put(KJ,J);put(KP,PL);renderJ();renderPL();
+      toast(`Impor selesai: ${nj} trade dan ${np} rencana baru`);
+    }catch(e){toast('File ini bukan cadangan Meja Riset')}
+    ev.target.value='';
+  };
+  rd.readAsText(f);
+});
+// "Catat posisi ini ke jurnal" from the lot calculator
+document.addEventListener('click',e=>{
+  if(!e.target.closest('[data-fromcalc]'))return;
+  const L=window.MR_last;if(!L)return;
+  editJ=null;fillJ({date:today(),ins:L.ins,dir:L.dir,lot:L.lot,en:L.en,sl:L.sl,tp:L.tp,risk:+L.risk.toFixed(2),news:$('j-news').value||''});
+  $('j-msg').textContent='Terisi dari Kalkulator Lot. Lengkapi harga keluar dan hasil setelah posisi ditutup.';
+},true);
+new ResizeObserver(()=>curve()).observe($('j-curve'));
+
+let restored=false;
+try{const d=JSON.parse(localStorage.getItem(KD)||'null');if(d&&d.o){curP=PL.some(p=>p.id===d.cur)?d.cur:null;fillP(d.o);restored=true}}catch(e){}
+if(!restored)fillP(null);
+fillJ(null);renderPL();renderJ();
+}
+</script>
+<script>
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
+</script>
+</body>
+</html>

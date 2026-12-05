@@ -1,0 +1,21 @@
+{
+  "name": "Meja Riset Trading",
+  "short_name": "Meja Riset",
+  "description": "Peta data ekonomi AS, kalkulator lot, rencana news, dan jurnal trading pribadi.",
+  "lang": "id",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#dff1f7",
+  "theme_color": "#06222e",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Kalkulator Lot", "url": "./#lot" },
+    { "name": "Rencana News", "url": "./#cek" },
+    { "name": "Jurnal", "url": "./#jurnal" }
+  ]
+}
