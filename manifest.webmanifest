@@ -14,6 +14,7 @@
     { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
+    { "name": "Barometer Sentimen", "url": "./#sent" },
     { "name": "Kalkulator Lot", "url": "./#lot" },
     { "name": "Rencana News", "url": "./#cek" },
     { "name": "Jurnal", "url": "./#jurnal" }

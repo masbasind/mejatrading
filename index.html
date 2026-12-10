@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Meja Riset</title>
-<meta name="description" content="Peta data ekonomi AS, kalkulator lot, rencana news, dan jurnal trading pribadi.">
+<meta name="description" content="Peta data ekonomi AS, barometer sentimen, kalkulator lot, rencana news, dan jurnal trading pribadi.">
 <meta name="theme-color" content="#dff1f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#06222e" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
@@ -287,6 +287,35 @@ details.spec[open]{display:grid;gap:12px}
 .mt{margin-top:20px}
 @media(max-width:899px){html{scroll-padding-bottom:96px;scroll-padding-top:64px}}
 .fs-my{display:grid;gap:10px;border-top:1px dashed var(--line);padding-top:12px}
+/* Barometer sentimen */
+.fl small a{color:var(--pink);font-weight:600}
+.kt{font:500 13px Inter,sans-serif;color:var(--mut);margin-left:6px;letter-spacing:0}
+.gscale{position:relative;height:12px;border-radius:6px;margin:16px 0 6px;background:linear-gradient(90deg,var(--pink),color-mix(in srgb,var(--bg) 40%,var(--ink)) 50%,var(--bg))}
+.gscale i{position:absolute;top:-5px;width:4px;height:22px;margin-left:-2px;border-radius:2px;background:var(--bg);box-shadow:0 0 0 2px var(--ink)}
+.gax{display:flex;justify-content:space-between;font-size:13px;color:color-mix(in srgb,var(--bg) 78%,var(--ink))}
+.fct{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) 44px;gap:10px;align-items:center;padding:8px 0;border-top:1px solid color-mix(in srgb,var(--line) 50%,transparent)}
+.fct:first-of-type{border-top:0}
+.fct .nm{font-size:14px;line-height:1.3}
+.fct .nm span{display:block;color:var(--mut);font-size:13px}
+.dv{position:relative;height:10px;border-radius:5px;background:var(--zone)}
+.dv::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--line)}
+.dv b{position:absolute;top:0;bottom:0;border-radius:5px}
+.dv b.p{left:50%;background:var(--ink)}
+.dv b.n{right:50%;background:var(--pink)}
+.fct .sc{font:600 15px "Space Grotesk",sans-serif;text-align:right}
+.fct.off{opacity:.45}
+.sub2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.sub2 div{background:color-mix(in srgb,var(--bg) 12%,var(--ink));border-radius:10px;padding:10px 12px;font-size:14px}
+.sub2 b{display:block;font:600 24px "Space Grotesk",sans-serif}
+.hrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid color-mix(in srgb,var(--line) 50%,transparent);font-size:15px}
+.hrow:first-child{border-top:0}
+.hrow .x{background:none;border:0;color:var(--mut);cursor:pointer;font-size:14px;min-height:36px;padding:0 6px}
+.hrow .x:hover{color:var(--pink)}
+#s-spark svg{display:block;width:100%;height:64px}
+#s-spark .zl0{stroke:var(--line);stroke-dasharray:3 3}
+#s-spark polyline{fill:none;stroke:var(--ink);stroke-width:2}
+#s-spark circle{fill:var(--pink)}
+@media(max-width:380px){.tabs button{padding:8px 8px;font-size:13px}}
 </style>
 </head>
 <body>
@@ -302,6 +331,7 @@ details.spec[open]{display:grid;gap:12px}
     <button data-to="rezim">Rezim pasar</button>
     <button data-to="kejutan">Kalkulator kejutan</button>
   </div>
+  <button class="nv" data-go="sent">Barometer Sentimen<span>Ritel, COT, ETF, Fed, dolar</span></button>
   <button class="nv" data-go="lot">Kalkulator Lot<span>Forex, komoditas, kripto</span></button>
   <button class="nv" data-go="cek">Rencana News<span>Skenario & aturan sebelum entry</span></button>
   <button class="nv" data-go="jurnal">Jurnal<span>Catatan & statistik trade</span></button>
@@ -309,7 +339,7 @@ details.spec[open]{display:grid;gap:12px}
 <main>
 <div class="topbar">
   <div class="brand">Meja Riset</div>
-  <div class="tabs"><button data-go="peta">Peta</button><button data-go="lot">Lot</button><button data-go="cek">Rencana</button><button data-go="jurnal">Jurnal</button></div>
+  <div class="tabs"><button data-go="peta">Peta</button><button data-go="sent">Sentimen</button><button data-go="lot">Lot</button><button data-go="cek">Rencana</button><button data-go="jurnal">Jurnal</button></div>
 </div>
 
 <div id="v-peta">
@@ -518,6 +548,64 @@ details.spec[open]{display:grid;gap:12px}
 </div></section>
 </div>
 
+<div id="v-sent" hidden>
+<section class="band"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Barometer Sentimen</h1>
+      <p class="lede">Enam ukuran posisi pasar dan pendorong emas, digabung jadi satu skor dari −100 (condong turun) sampai +100 (condong naik). Isi dari sumbernya, simpan, lalu bandingkan dari minggu ke minggu.</p>
+    </div>
+    <p class="tz"><b>Diisi manual.</b> Sumber sentimen tidak menyediakan data terbuka untuk aplikasi ini, jadi setiap kolom diberi tautan ke sumbernya. Kolom boleh dikosongkan; skor dihitung dari yang terisi.</p>
+  </div>
+  <div class="lc">
+    <form class="fm" id="sf" novalidate>
+      <div class="fs">
+        <h3>Posisi trader<span class="kt">dibaca terbalik</span></h3>
+        <label class="fl">Ritel XAUUSD (% long)<input id="s-ret" inputmode="decimal" autocomplete="off" placeholder="mis. 70"><small>Sumber: <a href="https://www.myfxbook.com/community/outlook/XAUUSD" target="_blank" rel="noopener">Myfxbook Community Outlook</a> atau menu sentimen di broker Anda. Mayoritas ritel long biasanya tanda harga belum mau naik.</small></label>
+        <div class="row3">
+          <label class="fl">COT net long (kontrak)<input id="s-cot" inputmode="decimal" autocomplete="off"></label>
+          <label class="fl">Terendah 52 minggu<input id="s-cotlo" inputmode="decimal" autocomplete="off"></label>
+          <label class="fl">Tertinggi 52 minggu<input id="s-cothi" inputmode="decimal" autocomplete="off"></label>
+        </div>
+        <p class="hint">Managed Money emas COMEX. Sumber: <a class="lnk" href="https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm" target="_blank" rel="noopener">laporan COT CFTC</a> (data Selasa, rilis Jumat malam WIB). Dekat titik terendah setahun = sedikit penjual tersisa.</p>
+      </div>
+      <div class="fs">
+        <h3>Aliran dana<span class="kt">searah</span></h3>
+        <label class="fl">ETF emas, 1 minggu (ton)<input id="s-etf" inputmode="decimal" autocomplete="off" placeholder="mis. -12,5"><small>Sumber: <a href="https://www.gold.org/goldhub/data/gold-etfs-holdings-and-flows" target="_blank" rel="noopener">World Gold Council Goldhub</a>. Minus = dana keluar.</small></label>
+      </div>
+      <div class="fs">
+        <h3>Pendorong makro<span class="kt">searah</span></h3>
+          <label class="fl">Peluang Fed naik di rapat berikutnya (%)<input id="s-fw" inputmode="decimal" autocomplete="off"><small><a href="https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html" target="_blank" rel="noopener">CME FedWatch</a></small></label>
+          <label class="fl">Perubahan peluang itu dalam seminggu (poin)<input id="s-fwd" inputmode="decimal" autocomplete="off" placeholder="mis. +8"><small>Peluang naik bertambah = menekan emas</small></label>
+          <label class="fl">Perubahan DXY seminggu (%)<input id="s-dxy" inputmode="decimal" autocomplete="off" placeholder="mis. 0,6"></label>
+          <label class="fl">Perubahan yield riil 10 tahun seminggu (bp)<input id="s-ry" inputmode="decimal" autocomplete="off" placeholder="mis. -9"><small><a href="https://fred.stlouisfed.org/series/DFII10" target="_blank" rel="noopener">FRED DFII10</a></small></label>
+      </div>
+      <div class="fs">
+        <h3>Catatan</h3>
+        <div class="row2">
+          <label class="fl">Tanggal data<input id="s-date" type="date"></label>
+          <label class="fl">Harga emas saat itu<input id="s-px" inputmode="decimal" autocomplete="off"></label>
+        </div>
+        <label class="fl">Catatan singkat<textarea id="s-note" placeholder="mis. setelah FOMC, sebelum PPI"></textarea></label>
+      </div>
+    </form>
+    <div class="out">
+      <div class="big" id="s-big"></div>
+      <div class="lw"><div class="lh">Rincian per faktor</div><div id="s-fct"></div></div>
+      <div class="qk">
+        <button type="button" class="pri" data-sact="save">Simpan pembacaan</button>
+        <button type="button" data-sact="plan">Pakai di Rencana News</button>
+        <button type="button" data-sact="clear">Kosongkan</button>
+      </div>
+      <div class="lw"><div class="lh">Riwayat skor</div><div id="s-spark"></div><div id="s-hist"></div></div>
+      <div class="lw"><div class="lh">Cara membacanya</div>
+        <p class="hint">Posisi dibaca terbalik: kalau hampir semua orang sudah di satu sisi, sedikit yang tersisa untuk mendorong harga ke arah itu. Aliran dana dan pendorong makro dibaca searah. Bobot: ritel 15, COT 20, ETF 15, Fed 20, DXY 15, yield riil 15. Bobot ini patokan kasar, bukan model yang sudah diuji; gunakan untuk konteks, bukan sinyal entry. Sentimen ekstrem bisa bertahan berminggu-minggu sebelum harga berbalik.</p>
+      </div>
+    </div>
+  </div>
+</div></section>
+</div>
+
 <div id="v-cek" hidden>
 <section class="band"><div class="wrap">
   <div class="top">
@@ -642,7 +730,7 @@ details.spec[open]{display:grid;gap:12px}
       <div class="lw"><div class="lh">Hasil per akun / broker</div><div id="j-acc-t"></div></div>
       <div class="lw"><div class="lh">Cadangan data</div>
         <div class="qk"><button type="button" data-jact="json">Ekspor cadangan (JSON)</button><button type="button" data-jact="csv">Ekspor CSV (Excel)</button><label class="filebtn">Impor cadangan<input type="file" id="j-imp" accept=".json,application/json" hidden></label></div>
-        <p class="hint">Cadangan JSON berisi jurnal, rencana news, dan Instrumen saya. CSV hanya jurnal, untuk dibuka di Excel atau Google Sheets.</p>
+        <p class="hint">Cadangan JSON berisi jurnal, rencana news, Instrumen saya, dan riwayat sentimen. CSV hanya jurnal, untuk dibuka di Excel atau Google Sheets.</p>
       </div>
     </div>
   </div>
@@ -1131,14 +1219,14 @@ $('f-q').addEventListener('change',()=>{labels();calc()});
 bar.addEventListener('click',ev=>{if(ev.target.closest('[data-res]'))$('out').scrollIntoView({behavior:'smooth',block:'start'})});
 new ResizeObserver(()=>drawLad()).observe(lad);
 
-const VW=['peta','lot','cek','jurnal'];
+const VW=['peta','sent','lot','cek','jurnal'];
 const navsync=v=>{document.querySelectorAll('[data-go]').forEach(b=>{if(b.classList.contains('nv')||b.parentElement.classList.contains('tabs'))b.setAttribute('aria-current',b.dataset.go===v?'page':'false')})};
 const show=(v,kr)=>{
   VW.forEach(x=>{$('v-'+x).hidden=x!==v});body.classList.toggle('onlot',v==='lot');navsync(v);
   if(v==='lot')setMode(kr?'kr':m,false);
   document.dispatchEvent(new CustomEvent('mr-view',{detail:v}));
 };
-const route=()=>{const h=location.hash.slice(1);if(h==='lot'||h==='lot-kripto')show('lot',h==='lot-kripto');else if(h==='cek'||h==='jurnal')show(h);else show('peta')};
+const route=()=>{const h=location.hash.slice(1);if(h==='lot'||h==='lot-kripto')show('lot',h==='lot-kripto');else if(h==='cek'||h==='jurnal'||h==='sent')show(h);else show('peta')};
 window.addEventListener('hashchange',route);
 document.addEventListener('click',ev=>{
   const g=ev.target.closest('[data-go]');
@@ -1295,7 +1383,7 @@ document.addEventListener('click',e=>{
       toast(put(KJ,J)?(editJ?'Perubahan tersimpan':'Trade tercatat'):'Gagal menyimpan: penyimpanan browser penuh atau diblokir');
       editJ=null;fillJ(null);renderJ();
     }else if(k==='clear'){editJ=null;fillJ(null)}
-    else if(k==='json'){dl(`meja-riset-cadangan-${today()}.json`,JSON.stringify({app:'meja-riset',versi:2,dibuat:new Date().toISOString(),jurnal:J,rencana:PL,instrumen:(()=>{try{return JSON.parse(localStorage.getItem('mr-instr-v1')||'[]')}catch(e){return []}})()},null,1),'application/json')}
+    else if(k==='json'){dl(`meja-riset-cadangan-${today()}.json`,JSON.stringify({app:'meja-riset',versi:2,dibuat:new Date().toISOString(),jurnal:J,rencana:PL,sentimen:loadA('mr-sent-v1'),instrumen:(()=>{try{return JSON.parse(localStorage.getItem('mr-instr-v1')||'[]')}catch(e){return []}})()},null,1),'application/json')}
     else if(k==='csv'){const H=['Tanggal','Akun','Instrumen','Arah','Lot','Entry','Keluar','SL','TP','Risiko','Hasil','R','Rilis','Sesuai rencana','Emosi','Catatan'];const rows=sorted().map(t=>[t.date,t.acc,t.ins,t.dir,w(t.lot,6),w(t.en,6),w(t.ex,6),w(t.sl,6),w(t.tp,6),w(t.risk,2),w(t.pl,2),t.risk>0?w(t.pl/t.risk,2):'',relS(t.news||''),t.plan,t.emo,t.note].map(csvq).join(';'));dl(`meja-riset-jurnal-${today()}.csv`,'﻿'+[H.join(';')].concat(rows).join('\r\n'),'text/csv')}
     return;
   }
@@ -1313,6 +1401,7 @@ $('j-imp').addEventListener('change',ev=>{
       const mj=new Map(J.map(t=>[t.id,t]));d.jurnal.forEach(t=>{if(t&&t.id&&typeof t.pl==='number')mj.set(t.id,t)});
       const mp=new Map(PL.map(p=>[p.id,p]));(Array.isArray(d.rencana)?d.rencana:[]).forEach(p=>{if(p&&p.id)mp.set(p.id,p)});
       let ni=0;if(Array.isArray(d.instrumen)&&d.instrumen.length){const cur=loadA('mr-instr-v1'),mi=new Map(cur.map(o=>[o.k,o]));d.instrumen.forEach(o=>{if(o&&o.k&&o.name)mi.set(o.k,o)});ni=mi.size-cur.length;put('mr-instr-v1',[...mi.values()]);if(window.MR_reloadMy)window.MR_reloadMy()}
+      if(Array.isArray(d.sentimen)&&d.sentimen.length){const ms=new Map(loadA('mr-sent-v1').map(x=>[x.d,x]));d.sentimen.forEach(x=>{if(x&&x.d)ms.set(x.d,x)});put('mr-sent-v1',[...ms.values()]);if(window.MR_reloadSent)window.MR_reloadSent()}
       const nj=mj.size-J.length,np=mp.size-PL.length;J=[...mj.values()];PL=[...mp.values()];put(KJ,J);put(KP,PL);renderJ();renderPL();
       toast(`Impor selesai: ${nj} trade, ${np} rencana, ${ni} instrumen baru`);
     }catch(e){toast('File ini bukan cadangan Meja Riset')}
@@ -1337,6 +1426,88 @@ fillJ(null);renderPL();renderJ();
 </script>
 <script>
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const num=v=>{let s=String(v==null?'':v).trim().replace(/\s/g,'').replace(/^[−–]/,'-').replace(/^\+/,'');if(!s)return NaN;if(/[.,].*[.,]/.test(s)){const i=Math.max(s.lastIndexOf('.'),s.lastIndexOf(','));s=s.slice(0,i).replace(/[.,]/g,'')+'.'+s.slice(i+1)}else s=s.replace(',','.');return parseFloat(s)};
+const fmt=(n,d)=>n.toLocaleString('id-ID',{maximumFractionDigits:d});
+const sgn=n=>(n>0?'+':n<0?'−':'')+fmt(Math.abs(n),0);
+const esc=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cl=x=>Math.max(-1,Math.min(1,x));
+const loadA=k=>{try{const v=JSON.parse(localStorage.getItem(k)||'[]');return Array.isArray(v)?v:[]}catch(e){return []}};
+const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+const KS='mr-sent-v1',KSD='mr-sent-draft';
+const FS=['s-ret','s-cot','s-cotlo','s-cothi','s-etf','s-fw','s-fwd','s-dxy','s-ry','s-date','s-px','s-note'];
+const today=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const toast=t=>{const el=$('toast');if(!el)return;el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{el.hidden=true},2600)};
+let H=loadA(KS);
+
+// each factor: [key, label, group, weight, score fn(values) -> score in [-1,1] or NaN, display fn]
+const FACT=[
+ ['ret','Ritel % long','pos',15,v=>isFinite(v.ret)?cl((50-v.ret)/25):NaN,v=>`${fmt(v.ret,1)}% long`],
+ ['cot','COT managed money','pos',20,v=>{if(!isFinite(v.cot)||!isFinite(v.lo)||!isFinite(v.hi)||v.hi<=v.lo)return NaN;const pc=Math.max(0,Math.min(100,(v.cot-v.lo)/(v.hi-v.lo)*100));v.pct=pc;return cl((50-pc)/40)},v=>`persentil ${fmt(v.pct,0)} dalam setahun`],
+ ['etf','ETF emas','flow',15,v=>isFinite(v.etf)?cl(v.etf/20):NaN,v=>`${v.etf>0?'+':''}${fmt(v.etf,1)} ton seminggu`],
+ ['fw','Ekspektasi Fed','mac',20,v=>isFinite(v.fwd)?cl(-v.fwd/15):NaN,v=>`peluang naik ${v.fwd>0?'+':''}${fmt(v.fwd,1)} poin${isFinite(v.fw)?` → ${fmt(v.fw,1)}%`:''}`],
+ ['dxy','Dolar (DXY)','mac',15,v=>isFinite(v.dxy)?cl(-v.dxy/1):NaN,v=>`${v.dxy>0?'+':''}${fmt(v.dxy,2)}% seminggu`],
+ ['ry','Yield riil 10 th','mac',15,v=>isFinite(v.ry)?cl(-v.ry/15):NaN,v=>`${v.ry>0?'+':''}${fmt(v.ry,1)} bp seminggu`]
+];
+const read=()=>({ret:num($('s-ret').value),cot:num($('s-cot').value),lo:num($('s-cotlo').value),hi:num($('s-cothi').value),etf:num($('s-etf').value),fw:num($('s-fw').value),fwd:num($('s-fwd').value),dxy:num($('s-dxy').value),ry:num($('s-ry').value)});
+const score=v=>{
+  const rows=FACT.map(f=>({f,s:f[4](v)}));const ok=rows.filter(r=>isFinite(r.s));
+  const avg=l=>{const W=l.reduce((a,r)=>a+r.f[3],0);return W?l.reduce((a,r)=>a+r.s*r.f[3],0)/W*100:NaN};
+  return {rows,n:ok.length,tot:avg(ok),pos:avg(ok.filter(r=>r.f[2]==='pos')),mac:avg(ok.filter(r=>r.f[2]!=='pos'))};
+};
+const lbl=x=>x>=40?'Condong naik kuat':x>=15?'Condong naik':x>-15?'Netral, campuran':x>-40?'Condong turun':'Condong turun kuat';
+const story=(p,m)=>{
+  if(!isFinite(p)||!isFinite(m))return 'Isi minimal satu faktor posisi dan satu faktor makro atau aliran dana untuk melihat apakah keduanya searah.';
+  if(p>=15&&m<=-15)return 'Posisi sudah condong ke short, tapi pendorong makro masih menekan emas. Penurunan lanjutan mungkin terbatas dan rawan pantulan tajam, tapi pantulan butuh pemicu dovish. Jangan buy hanya karena posisi ekstrem.';
+  if(p<=-15&&m>=15)return 'Pendorong makro mendukung emas, tapi banyak yang sudah long. Kenaikan masih bisa berlanjut, namun rawan aksi ambil untung bila ada data hawkish.';
+  if(p>=15&&m>=15)return 'Posisi dan makro searah naik: masih banyak ruang beli dan pendorongnya mendukung. Ini kondisi paling kuat untuk skenario buy.';
+  if(p<=-15&&m<=-15)return 'Posisi dan makro searah turun: pasar ramai long sementara pendorong menekan. Kondisi paling rawan untuk emas.';
+  return 'Tidak ada keunggulan jelas dari sentimen. Biarkan hasil data yang menentukan arah.';
+};
+const bar=s=>{const w=Math.abs(s)*50;return `<div class="dv"><b class="${s>=0?'p':'n'}" style="width:${w}%"></b></div>`};
+const render=()=>{
+  const v=read(),r=score(v);
+  $('s-fct').innerHTML=r.rows.map(({f,s})=>{const on=isFinite(s);return `<div class="fct${on?'':' off'}"><div class="nm">${f[1]}<span>${on?esc(f[5](v)):'belum diisi'}</span></div>${bar(on?s:0)}<div class="sc">${on?sgn(s*100):'–'}</div></div>`}).join('');
+  if(r.n<3){$('s-big').innerHTML=`<div class="lbl">Skor gabungan</div><div class="val sm">–</div><div class="rk">Isi minimal 3 faktor (sekarang ${r.n}).</div><div class="gscale"></div><div class="gax"><span>−100 turun</span><span>0</span><span>+100 naik</span></div>`;return}
+  const t=Math.round(r.tot);
+  $('s-big').innerHTML=`<div class="lbl">Skor gabungan untuk emas</div><div class="val">${sgn(t)}</div><div class="rk">${lbl(t)} · ${r.n} dari 6 faktor</div>
+  <div class="gscale" role="img" aria-label="Skor ${t} dari −100 sampai +100"><i style="left:${(t+100)/2}%"></i></div><div class="gax"><span>−100 turun</span><span>0</span><span>+100 naik</span></div>
+  <div class="sub2"><div>Posisi (terbalik)<b>${isFinite(r.pos)?sgn(Math.round(r.pos)):'–'}</b></div><div>Makro & aliran dana<b>${isFinite(r.mac)?sgn(Math.round(r.mac)):'–'}</b></div></div>
+  <p class="raw">${story(r.pos,r.mac)}</p>`;
+};
+const saveDraft=()=>{const o={};FS.forEach(id=>o[id]=$(id).value);put(KSD,o)};
+const fill=o=>{FS.forEach(id=>{$(id).value=o&&o[id]!=null?o[id]:''});if(!$('s-date').value)$('s-date').value=today();render()};
+const renderH=()=>{
+  const l=H.slice().sort((a,b)=>a.d<b.d?1:-1);
+  $('s-hist').innerHTML=l.length?l.slice(0,24).map(x=>`<div class="hrow"><button type="button" class="lnk" data-sload="${esc(x.d)}">${esc(x.d.split('-').reverse().join('/'))}</button><span>${sgn(x.t)} · ${esc(lbl(x.t))}${x.v&&x.v['s-px']?` · ${esc(x.v['s-px'])}`:''}</span><button type="button" class="x" data-sdel="${esc(x.d)}" aria-label="Hapus pembacaan ${esc(x.d)}">Hapus</button></div>`).join(''):'<p class="hint">Belum ada pembacaan tersimpan. Simpan seminggu sekali (mis. Jumat malam setelah COT) agar perubahannya terlihat.</p>';
+  const a=l.slice(0,24).reverse();
+  if(a.length<2){$('s-spark').innerHTML='';return}
+  const W=300,Hh=64,y=t=>Hh/2-t/100*(Hh/2-6),x=i=>6+i*(W-12)/(a.length-1);
+  $('s-spark').innerHTML=`<svg viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none" role="img" aria-label="Riwayat skor sentimen"><line class="zl0" x1="0" x2="${W}" y1="${Hh/2}" y2="${Hh/2}"/><polyline points="${a.map((p,i)=>x(i)+','+y(p.t)).join(' ')}"/><circle cx="${x(a.length-1)}" cy="${y(a[a.length-1].t)}" r="4"/></svg>`;
+};
+$('sf').addEventListener('input',()=>{render();saveDraft()});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-sact]');
+  if(b){const k=b.dataset.sact;
+    if(k==='save'){const r=score(read());if(r.n<3){toast('Isi minimal 3 faktor sebelum menyimpan');return}const d=$('s-date').value||today();const o={};FS.forEach(id=>o[id]=$(id).value);H=H.filter(x=>x.d!==d);H.push({d,t:Math.round(r.tot),p:isFinite(r.pos)?Math.round(r.pos):null,m:isFinite(r.mac)?Math.round(r.mac):null,v:o});toast(put(KS,H)?'Pembacaan tersimpan':'Gagal menyimpan: penyimpanan browser penuh atau diblokir');renderH()}
+    else if(k==='clear'){fill(null);saveDraft()}
+    else if(k==='plan'){
+      const v=read(),setv=(id,val)=>{const el=$(id);if(el&&val!=='' ){el.value=val;el.dispatchEvent(new Event('input',{bubbles:true}))}};
+      if(isFinite(v.ret))setv('p-ret',$('s-ret').value);if(isFinite(v.fw))setv('p-fw',$('s-fw').value);
+      if(isFinite(v.dxy)){const d=v.dxy>.3?'naik':v.dxy<-.3?'turun':'datar',btn=document.querySelector(`[data-p="p-dxy"] [data-v="${d}"]`);if(btn)btn.click()}
+      location.hash='cek';window.scrollTo(0,0);toast('Ritel, FedWatch, dan arah DXY diisi ke Rencana');
+    }
+    return}
+  const ld=e.target.closest('[data-sload]');if(ld){const x=H.find(y=>y.d===ld.dataset.sload);if(x){fill(x.v);saveDraft();$('sf').scrollIntoView({behavior:'smooth',block:'start'})}return}
+  const dl=e.target.closest('[data-sdel]');if(dl){if(confirm('Hapus pembacaan ini?')){H=H.filter(y=>y.d!==dl.dataset.sdel);put(KS,H);renderH()}}
+});
+window.MR_reloadSent=()=>{H=loadA(KS);renderH()};
+let dr=null;try{dr=JSON.parse(localStorage.getItem(KSD)||'null')}catch(e){}
+fill(dr);renderH();
+}
 </script>
 </body>
 </html>
