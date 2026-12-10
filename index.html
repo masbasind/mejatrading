@@ -294,7 +294,7 @@ details.spec[open]{display:grid;gap:12px}
 <div class="app">
 <aside class="side" aria-label="Navigasi">
   <div class="brand">Meja Riset</div>
-  <button class="nv" data-go="peta">Peta Data Ekonomi<span>9 rilis & reaksi pasar</span></button>
+  <button class="nv" data-go="peta">Peta Data Ekonomi<span>11 rilis & reaksi pasar</span></button>
   <div class="subnav">
     <button data-to="peta-top">Peta & detail rilis</button>
     <button data-to="kalender">Kalender sebulan</button>
@@ -317,7 +317,7 @@ details.spec[open]{display:grid;gap:12px}
   <div class="top">
     <div>
       <h1>Peta Data Ekonomi AS</h1>
-      <p class="lede">Sembilan rilis yang menggerakkan dolar dan emas: data apa yang mempengaruhi angkanya, komponen yang wajib dilihat, dan cara pasar membacanya. Pilih satu rilis di peta.</p>
+      <p class="lede">Sebelas rilis yang menggerakkan dolar dan emas: data apa yang mempengaruhi angkanya, komponen yang wajib dilihat, dan cara pasar membacanya. Pilih satu rilis di peta.</p>
     </div>
     <p class="tz"><b>Jam WIB.</b> Angka pertama berlaku November–Maret (AS memakai EST), angka kedua Maret–November (EDT). Contoh ISM: 22:00 / 21:00 WIB.</p>
   </div>
@@ -328,10 +328,10 @@ details.spec[open]{display:grid;gap:12px}
 
 <section class="band sec" id="kalender"><div class="wrap">
   <h2>Kapan rilisnya dalam sebulan</h2>
-  <p class="sub">Sinyal awal datang di minggu pertama, inflasi di pertengahan bulan, PCE di akhir. Jendela tanggal ini perkiraan umum; tanggal pasti ada di kalender ekonomi.</p>
+  <p class="sub">Sinyal awal datang di minggu pertama, inflasi (CPI, PPI) di pertengahan bulan, GDP dan PCE di akhir. Jendela tanggal ini perkiraan umum; tanggal pasti ada di kalender ekonomi.</p>
   <div class="tl" id="tl"></div>
   <div class="ax"><span style="left:0%">tgl 1</span><span style="left:22.6%">8</span><span style="left:45.2%">15</span><span style="left:67.7%">22</span><span style="left:90.3%">29</span></div>
-  <p class="tlnote">FOMC rapat 8 kali setahun, sekitar tiap 6 minggu. Rapat berikutnya 8–9 Desember 2026, keputusan Kamis 10 Desember pukul 02:00 WIB.</p>
+  <p class="tlnote">FOMC rapat 8 kali setahun, sekitar tiap 6 minggu. Rapat berikutnya 26–27 Januari 2027, keputusan Kamis 28 Januari pukul 02:00 WIB.</p>
 </div></section>
 
 <section class="band sec inv" id="transmisi"><div class="wrap">
@@ -712,6 +712,22 @@ drv:[['Shelter (perumahan)','±35% headline, ±44% core. Bergerak lambat.'],['Up
 comp:[['Core m/m','0,2% kira-kira sejalan target; 0,3% atau lebih tergolong tinggi.'],['Supercore','Jasa tanpa perumahan, terkait upah.'],['Shelter','Arah jangka menengah inflasi inti.'],['Core goods','Dampak tarif dan mobil bekas.']],
 up:'Inflasi lebih tinggi dari perkiraan',dn:'Inflasi lebih rendah',mkt:'Saat Fed sedang melawan inflasi, CPI adalah rilis paling berpengaruh untuk emas.',
 trap:['Pembulatan: 0,25% dan 0,34% sama-sama ditulis 0,3%. Lihat angka 2 desimal.','Perubahan tahunan bisa naik atau turun hanya karena efek basis tahun lalu.','Headline sering didorong energi; pasar lebih peduli core.']},
+{id:'ppi',s:'PPI',name:'Producer Price Index',cat:'Inflasi',imp:2,
+pub:'Bureau of Labor Statistics (BLS)',when:'Sekitar tanggal 11–16, sering sehari sebelum atau sesudah CPI · 20:30 / 19:30 WIB',per:'Bulan sebelumnya',
+what:'Perubahan harga jual produsen untuk barang, jasa, dan konstruksi (final demand). Core PPI tanpa makanan, energi, dan trade services adalah ukuran yang paling bersih. Pasar menyimaknya terutama karena beberapa komponennya dipakai langsung untuk menghitung PCE.',
+lead:[['ISM Prices','Komponen harga ISM manufaktur dan jasa: tekanan biaya produsen.'],['Minyak & komoditas','Energi dan bahan baku langsung masuk PPI barang.'],['Harga impor','Rilis dekat PPI; dolar kuat menekan biaya impor.'],['CPI','Bila rilis lebih dulu, memberi gambaran arah harga jasa.']],
+drv:[['Energi','Komponen paling volatil di PPI barang.'],['Margin pedagang (trade services)','Selisih harga jual dan beli grosir/ritel; sangat naik-turun.'],['Harga saham','Biaya manajemen portofolio mengikuti nilai aset.'],['Tarif & dolar','Menaikkan atau menurunkan biaya barang impor.']],
+comp:[['Komponen yang masuk PCE','Biaya manajemen portofolio, tiket pesawat, layanan dokter dan rumah sakit. Ini yang menentukan perkiraan core PCE.'],['Core PPI m/m','Tanpa makanan, energi, dan trade services.'],['Barang vs jasa','Barang = energi dan tarif; jasa = upah dan margin.']],
+up:'Harga produsen lebih tinggi dari perkiraan',dn:'Harga produsen lebih rendah',mkt:'Reaksi biasanya lebih kecil dari CPI. Dampak terbesarnya lewat perkiraan core PCE: dalam beberapa jam setelah PPI, ekonom memperbarui perkiraan core PCE dan pasar menyesuaikan.',
+trap:['Angka utama bisa melonjak karena margin pedagang, padahal komponen PCE-nya lembut. Reaksi seperti ini sering berbalik.','Revisi bulan sebelumnya sering besar.','Bila CPI dan PPI bertentangan, ikuti perkiraan core PCE yang dirilis analis setelahnya.']},
+{id:'gdp',s:'GDP',name:'Gross Domestic Product',cat:'Pertumbuhan',imp:2,
+pub:'Bureau of Economic Analysis (BEA)',when:'Akhir bulan · 20:30 / 19:30 WIB · tiga estimasi per kuartal: Advance (±1 bulan setelah kuartal), Second, Third',per:'Kuartal sebelumnya, pertumbuhan q/q disetahunkan',
+what:'Nilai seluruh barang dan jasa yang dihasilkan AS, sudah disesuaikan inflasi. Komponennya: konsumsi rumah tangga (±68%), investasi, belanja pemerintah, ekspor bersih, dan perubahan stok. Laporan yang sama memuat indeks harga PCE kuartalan.',
+lead:[['Atlanta Fed GDPNow','Perkiraan GDP harian yang terus diperbarui; konsensus biasanya dekat angka ini.'],['NY Fed Staff Nowcast','Perkiraan mingguan sebagai pembanding.'],['Retail sales & belanja riil PCE','Konsumsi bulanan, komponen terbesar GDP.'],['Neraca perdagangan & stok','Advance indicators rilis beberapa hari sebelum GDP.']],
+drv:[['Konsumsi rumah tangga','Upah riil, kekayaan, kredit.'],['Investasi bisnis','Peralatan, software, pusat data, bangunan.'],['Ekspor bersih','Impor yang dipercepat sebelum tarif mengurangi GDP.'],['Perubahan stok','Bisa mengayunkan angka utama 1–2 poin.'],['Belanja pemerintah','Termasuk efek shutdown.']],
+comp:[['Final sales to private domestic purchasers','Konsumsi + investasi tetap swasta: inti permintaan, tanpa stok dan net ekspor. Fed memperhatikan ini.'],['Core PCE kuartalan','Ada di laporan GDP; kadang lebih menggerakkan pasar dari angka GDP-nya.'],['Konsumsi riil','Seberapa kuat konsumen.'],['Revisi & GDI','Second dan Third merevisi angka; GDI adalah sisi pendapatan.']],
+up:'Pertumbuhan lebih tinggi dari perkiraan',dn:'Pertumbuhan lebih rendah',mkt:'Advance paling berpengaruh; Second dan Third biasanya kecil kecuali revisi besar. Saat Fed melawan inflasi, ekonomi kuat memberi Fed ruang terus menaikkan bunga, negatif untuk emas.',
+trap:['Disetahunkan: tumbuh 1% dalam satu kuartal ditulis sekitar 4%.','Net ekspor dan stok bisa membuat angka utama menyesatkan; lihat final sales.','Datanya kuartal lalu; GDPNow sering sudah memberi gambaran.','Third estimate sering rilis bersamaan dengan PCE bulanan, sehingga PCE yang menggerakkan pasar.']},
 {id:'pce',s:'PCE',name:'PCE Price Index',cat:'Inflasi',imp:2,
 pub:'Bureau of Economic Analysis (BEA) · laporan Personal Income & Outlays',when:'Minggu terakhir bulan · 20:30 / 19:30 WIB',per:'Bulan sebelumnya',
 what:'Harga semua belanja konsumsi, termasuk yang dibayar pihak lain seperti asuransi kesehatan dari pemberi kerja. Core PCE adalah ukuran resmi target inflasi 2% The Fed.',
@@ -729,13 +745,13 @@ comp:[['Keputusan vs harga pasar','Yang dinilai adalah selisihnya dengan FedWatc
 up:'Dot plot atau nada lebih ketat dari harga pasar',dn:'Sinyal berhenti atau lebih sedikit kenaikan',mkt:'Kenaikan yang sudah 90%+ dihargai tetap bisa membuat emas naik bila Fed memberi sinyal berhenti ("dovish hike").',
 trap:['Reaksi awal statement sering berbalik saat konferensi pers.','Spread dan volatilitas sangat tinggi pukul 02:00 WIB.','Pergerakan besar sering terjadi sebelum rapat, lalu berbalik setelahnya.']}
 ];
-const E=[['ismm','nfp','Employment → pekerjaan manufaktur'],['ismm','cpi','Prices → inflasi barang (1–3 bulan)'],['isms','nfp','Employment jasa'],['isms','cpi','Prices jasa → inflasi jasa'],['claims','nfp','Klaim di minggu survei'],['adp','nfp','Payroll swasta'],['jolts','nfp','Hires & quits'],['nfp','cpi','Upah → inflasi jasa'],['cpi','pce','Komponen harga dipakai ulang'],['nfp','fomc','Mandat lapangan kerja'],['cpi','fomc','Mandat inflasi'],['pce','fomc','Target resmi 2%'],['fomc','mkt','Suku bunga & dot plot']];
+const E=[['ismm','nfp','Employment → pekerjaan manufaktur'],['ismm','cpi','Prices → inflasi barang (1–3 bulan)'],['isms','nfp','Employment jasa'],['isms','cpi','Prices jasa → inflasi jasa'],['claims','nfp','Klaim di minggu survei'],['adp','nfp','Payroll swasta'],['jolts','nfp','Hires & quits'],['nfp','cpi','Upah → inflasi jasa'],['cpi','pce','Komponen harga dipakai ulang'],['nfp','fomc','Mandat lapangan kerja'],['cpi','fomc','Mandat inflasi'],['pce','fomc','Target resmi 2%'],['ismm','ppi','Prices → biaya produsen'],['ppi','pce','Kesehatan, tiket pesawat, portofolio'],['isms','gdp','Aktivitas jasa → output'],['nfp','gdp','Pekerja × jam kerja → output'],['gdp','fomc','Pertumbuhan vs potensi'],['fomc','mkt','Suku bunga & dot plot']];
 const ST=['Sinyal awal','Data inti','Konfirmasi','Keputusan','Pasar'];
-const NH={ismm:[0,.1],isms:[0,.3],claims:[0,.5],adp:[0,.7],jolts:[0,.9],nfp:[1,.36],cpi:[1,.78],pce:[2,.78],fomc:[3,.5],mkt:[4,.5]};
-const NV={ismm:[0,0,0],isms:[0,0,1],claims:[0,0,2],adp:[0,1,.5],jolts:[0,1,1.5],nfp:[1,0,.5],cpi:[1,0,1.5],pce:[2,0,1.5],fomc:[3,0,1],mkt:[4,0,.5]};
-const T=[['ismm',1,2],['jolts',1,8],['adp',1,7],['isms',3,5],['nfp',2,9],['claims',[4,11,18,25]],['cpi',10,15],['pce',24,31],['fomc']];
-const C=[['ismm','ISM Manufacturing PMI','poin',1.5,1],['ismp','ISM Manufacturing Prices','poin',2.5,1],['isms','ISM Services PMI','poin',1.8,1],['jolts','JOLTS openings (juta)','juta',.3,1],['adp','ADP (ribu)','ribu',40,1],['claims','Initial claims (ribu)','ribu',12,-1],['nfp','NFP (ribu)','ribu',75,1],['ue','Tingkat pengangguran (%)','poin persen',.1,-1],['ahe','Upah per jam m/m (%)','poin persen',.1,1],['cpi','Core CPI m/m (%)','poin persen',.1,1],['pce','Core PCE m/m (%)','poin persen',.07,1]];
-const PR=[['NFP · 4 Des','nfp',-6,90],['Pengangguran · 4 Des','ue',4.0,4.1],['Upah · 4 Des','ahe',.2,.3],['ISM Mfg · 1 Des','ismm',55.4,55.0],['JOLTS · 1 Des','jolts',7.739,7.45],['ADP · 2 Des','adp',76,80],['Claims · 3 Des','claims',181,195]];
+const NH={ismm:[0,.1],isms:[0,.3],claims:[0,.5],adp:[0,.7],jolts:[0,.9],nfp:[1,.16],cpi:[1,.5],ppi:[1,.84],gdp:[2,.25],pce:[2,.7],fomc:[3,.5],mkt:[4,.5]};
+const NV={ismm:[0,0,0],isms:[0,0,1],claims:[0,0,2],adp:[0,1,.5],jolts:[0,1,1.5],nfp:[1,0,0],cpi:[1,0,1],ppi:[1,0,2],gdp:[2,0,.5],pce:[2,0,1.5],fomc:[3,0,1],mkt:[4,0,.5]};
+const T=[['ismm',1,2],['jolts',1,8],['adp',1,7],['isms',3,5],['nfp',2,9],['claims',[4,11,18,25]],['cpi',10,15],['ppi',11,16],['gdp',25,30],['pce',24,31],['fomc']];
+const C=[['ismm','ISM Manufacturing PMI','poin',1.5,1],['ismp','ISM Manufacturing Prices','poin',2.5,1],['isms','ISM Services PMI','poin',1.8,1],['jolts','JOLTS openings (juta)','juta',.3,1],['adp','ADP (ribu)','ribu',40,1],['claims','Initial claims (ribu)','ribu',12,-1],['nfp','NFP (ribu)','ribu',75,1],['ue','Tingkat pengangguran (%)','poin persen',.1,-1],['ahe','Upah per jam m/m (%)','poin persen',.1,1],['cpi','Core CPI m/m (%)','poin persen',.1,1],['pce','Core PCE m/m (%)','poin persen',.07,1],['ppi','Core PPI m/m (%)','poin persen',.25,1],['gdp','GDP q/q disetahunkan (%)','poin persen',.7,1]];
+const PR=[['NFP · 4 Des','nfp',-6,90],['Pengangguran · 4 Des','ue',4.0,4.1],['Upah · 4 Des','ahe',.2,.3],['ISM Mfg · 1 Des','ismm',55.4,55.0],['JOLTS · 1 Des','jolts',7.739,7.45],['ADP · 2 Des','adp',76,80],['Claims · 3 Des','claims',181,195],['ISM Jasa · 3 Des','isms',55.8,54.6],['GDP Q3 (prelim)','gdp',4.3,3.5],['Core CPI · 10 Des','cpi',.2,.2],['Claims · 10 Des','claims',193,192]];
 
 const map=document.getElementById('map'),det=document.getElementById('det'),chips=document.getElementById('chips'),tl=document.getElementById('tl');
 const cs=document.getElementById('cs'),ca=document.getElementById('ca'),cc=document.getElementById('cc'),res=document.getElementById('res'),pres=document.getElementById('pres');
@@ -1140,7 +1156,7 @@ route();
 {
 const $=id=>document.getElementById(id);
 const RL=window.MR_R||[];
-const SIG={ismm:[1.5,1],isms:[1.8,1],claims:[12,-1],adp:[40,1],jolts:[.3,1],nfp:[75,1],cpi:[.1,1],pce:[.07,1]};
+const SIG={ismm:[1.5,1],isms:[1.8,1],claims:[12,-1],adp:[40,1],jolts:[.3,1],nfp:[75,1],cpi:[.1,1],pce:[.07,1],ppi:[.25,1],gdp:[.7,1]};
 const num=v=>{let s=String(v==null?'':v).trim().replace(/\s/g,'').replace(/^−/,'-');if(!s)return NaN;if(/[.,].*[.,]/.test(s)){const i=Math.max(s.lastIndexOf('.'),s.lastIndexOf(','));s=s.slice(0,i).replace(/[.,]/g,'')+'.'+s.slice(i+1)}else s=s.replace(',','.');return parseFloat(s)};
 const fmt=(n,d)=>n.toLocaleString('id-ID',{maximumFractionDigits:d});
 const f2=n=>n.toLocaleString('id-ID',{minimumFractionDigits:2,maximumFractionDigits:2});
