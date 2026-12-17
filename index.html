@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Meja Riset</title>
-<meta name="description" content="Peta data ekonomi AS, barometer sentimen, kalkulator lot, rencana news, dan jurnal trading pribadi.">
+<meta name="description" content="Peta data ekonomi AS, barometer sentimen, kalkulator lot, rencana news, alarm Telegram, dan jurnal trading pribadi.">
 <meta name="theme-color" content="#dff1f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#06222e" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
@@ -315,7 +315,20 @@ details.spec[open]{display:grid;gap:12px}
 #s-spark .zl0{stroke:var(--line);stroke-dasharray:3 3}
 #s-spark polyline{fill:none;stroke:var(--ink);stroke-width:2}
 #s-spark circle{fill:var(--pink)}
-@media(max-width:380px){.tabs button{padding:8px 8px;font-size:13px}}
+@media(max-width:380px){.tabs button{padding:8px 7px;font-size:13px}}
+.acmd{margin:10px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--bg);user-select:all}
+.crow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:8px 10px;padding:12px 0;border-top:1px solid color-mix(in srgb,var(--line) 50%,transparent)}
+.crow:first-child{border-top:0;padding-top:0}
+.crow .ci{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;align-items:end}
+.crow .x{background:none;border:1.5px solid var(--line);border-radius:8px;color:var(--mut);cursor:pointer;font:500 14px Inter,sans-serif;min-height:44px;padding:0 12px}
+.crow .x:hover{color:var(--pink);border-color:var(--pink)}
+#v-alarm code{font:13px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--zone);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.steps{margin:0;padding-left:20px;display:grid;gap:8px;font-size:15px}
+#a-warn{color:var(--pink);font-weight:500}
+#v-alarm .hrow span:last-child{text-align:right;color:var(--mut);font-size:14px}
+#v-alarm .hrow code{white-space:nowrap}
+#a-list .hrow>span:last-child{display:flex;flex:none}
+@media(max-width:400px){.crow{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -334,12 +347,13 @@ details.spec[open]{display:grid;gap:12px}
   <button class="nv" data-go="sent">Barometer Sentimen<span>Ritel, COT, ETF, Fed, dolar</span></button>
   <button class="nv" data-go="lot">Kalkulator Lot<span>Forex, komoditas, kripto</span></button>
   <button class="nv" data-go="cek">Rencana News<span>Skenario & aturan sebelum entry</span></button>
+  <button class="nv" data-go="alarm">Alarm Telegram<span>Notifikasi setup BUY/SELL dari MT5</span></button>
   <button class="nv" data-go="jurnal">Jurnal<span>Catatan & statistik trade</span></button>
 </aside>
 <main>
 <div class="topbar">
   <div class="brand">Meja Riset</div>
-  <div class="tabs"><button data-go="peta">Peta</button><button data-go="sent">Sentimen</button><button data-go="lot">Lot</button><button data-go="cek">Rencana</button><button data-go="jurnal">Jurnal</button></div>
+  <div class="tabs"><button data-go="peta">Peta</button><button data-go="sent">Sentimen</button><button data-go="lot">Lot</button><button data-go="cek">Rencana</button><button data-go="alarm">Alarm</button><button data-go="jurnal">Jurnal</button></div>
 </div>
 
 <div id="v-peta">
@@ -730,7 +744,112 @@ details.spec[open]{display:grid;gap:12px}
       <div class="lw"><div class="lh">Hasil per akun / broker</div><div id="j-acc-t"></div></div>
       <div class="lw"><div class="lh">Cadangan data</div>
         <div class="qk"><button type="button" data-jact="json">Ekspor cadangan (JSON)</button><button type="button" data-jact="csv">Ekspor CSV (Excel)</button><label class="filebtn">Impor cadangan<input type="file" id="j-imp" accept=".json,application/json" hidden></label></div>
-        <p class="hint">Cadangan JSON berisi jurnal, rencana news, Instrumen saya, dan riwayat sentimen. CSV hanya jurnal, untuk dibuka di Excel atau Google Sheets.</p>
+        <p class="hint">Cadangan JSON berisi jurnal, rencana news, Instrumen saya, riwayat sentimen, dan template alarm. CSV hanya jurnal, untuk dibuka di Excel atau Google Sheets.</p>
+      </div>
+    </div>
+  </div>
+</div></section>
+</div>
+
+<div id="v-alarm" hidden>
+<section class="band"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Alarm Telegram</h1>
+      <p class="lede">Susun syarat entry BUY atau SELL dari teknikal (harga, candle, RSI, EMA) dan fundamental (hasil rilis news). EA di MT5 memantaunya terus dan mengirim pesan ke Telegram saat semua syarat terpenuhi, lengkap dengan entry, SL, TP, dan saran lot.</p>
+    </div>
+    <p class="tz"><b>MT5 harus tetap terbuka</b> di komputer (Mac mini, PC, atau VPS) dengan EA <b>MejaRisetAlarm</b> terpasang. MT5 di HP tidak bisa menjalankan EA. EA hanya mengirim pesan, tidak membuka posisi.</p>
+  </div>
+  <div class="lc">
+    <form class="fm" id="af" novalidate>
+      <div class="fs">
+        <h3>Template cepat</h3>
+        <div class="qk" id="a-tpl">
+          <button type="button" data-tpl="brk-s">Tembus &amp; retest SELL</button>
+          <button type="button" data-tpl="brk-b">Tembus &amp; retest BUY</button>
+          <button type="button" data-tpl="news-s">News kuat + tembus (SELL)</button>
+          <button type="button" data-tpl="news-b">News lemah + tembus (BUY)</button>
+          <button type="button" data-tpl="rsi">RSI jenuh jual</button>
+          <button type="button" data-tpl="ema">EMA 9/21 memotong</button>
+          <button type="button" data-tpl="lvl">Harga sentuh level</button>
+        </div>
+      </div>
+      <div class="fs">
+        <h3>Alarm</h3>
+        <div class="row2">
+          <label class="fl">Nama (tanpa spasi)<input id="a-name" autocomplete="off" placeholder="mis. RS-sell"></label>
+          <label class="fl">Timeframe candle<select id="a-tf"><option>M1</option><option>M5</option><option selected>M15</option><option>M30</option><option>H1</option><option>H4</option><option>D1</option></select></label>
+        </div>
+        <div class="fl">Sisi<div class="sg dir" id="a-side"><button type="button" data-v="buy">BUY</button><button type="button" data-v="sell" aria-pressed="true">SELL</button><button type="button" data-v="info">INFO</button></div></div>
+      </div>
+      <div class="fs">
+        <h3>Syarat<span class="kt">semua harus terpenuhi</span></h3>
+        <div id="a-conds"></div>
+        <div class="qk"><button type="button" id="a-add">+ Tambah syarat</button></div>
+        <p class="hint">Syarat candle hanya dihitung dari candle yang <b>ditutup setelah</b> alarm dipasang. Syarat news memakai nama dari kalender MT5; kirim <code>/cari retail</code> ke bot untuk melihat nama persisnya.</p>
+      </div>
+      <div class="fs">
+        <h3>Rencana posisi<span class="kt">opsional</span></h3>
+        <div class="row3">
+          <label class="fl">Entry<input id="a-entry" autocomplete="off" placeholder="3640-3645"></label>
+          <label class="fl">SL<input id="a-sl" inputmode="decimal" autocomplete="off" placeholder="3660"></label>
+          <label class="fl">TP<input id="a-tp" autocomplete="off" placeholder="3625,3600"></label>
+        </div>
+        <label class="fl">Catatan<input id="a-note" autocomplete="off" placeholder="mis. tunggu retest, cek US2Y"></label>
+        <p class="hint" id="a-warn" hidden></p>
+      </div>
+    </form>
+    <div class="out">
+      <div class="big"><div class="lbl">Kirim pesan ini ke bot Telegram Anda</div><pre class="acmd" id="a-out"></pre></div>
+      <div class="qk">
+        <button type="button" class="pri" data-aact="copy">Salin perintah</button>
+        <button type="button" data-aact="tg">Buka bot di Telegram</button>
+        <button type="button" data-aact="save">Simpan template</button>
+        <button type="button" data-aact="new">Mulai baru</button>
+      </div>
+      <div class="lw"><div class="lh">Template tersimpan</div><div id="a-list"></div></div>
+      <div class="lw"><div class="lh">Perintah bot</div>
+        <div class="hrow"><code>/daftar</code><span>semua alarm dan statusnya</span></div>
+        <div class="hrow"><code>/hapus nama</code><span>hapus satu (atau <code>semua</code>)</span></div>
+        <div class="hrow"><code>/aktifkan nama</code><span>pasang lagi alarm yang sudah bunyi</span></div>
+        <div class="hrow"><span><code>/jeda</code> <code>/lanjut</code></span><span>hentikan / jalankan pemantauan</span></div>
+        <div class="hrow"><code>/harga</code><span>harga dan spread sekarang</span></div>
+        <div class="hrow"><code>/berita</code><span>news AS penting hari ini</span></div>
+        <div class="hrow"><code>/cari kata</code><span>nama news untuk syarat news</span></div>
+        <p class="hint">Tiap alarm berbunyi sekali, lalu nonaktif sampai di-<code>/aktifkan</code>. Tanpa diminta, EA juga mengirim pengingat 15 menit sebelum news AS penting dan hasil rilisnya (aktual, konsensus, revisi bulan lalu, arah condong untuk emas).</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="lc" style="margin-top:20px">
+    <div class="fm">
+      <div class="fs">
+        <h3>Pasang sekali: bot Telegram</h3>
+        <ol class="steps">
+          <li>Di Telegram, buka <b>@BotFather</b> → kirim <code>/newbot</code> → beri nama, mis. <i>mejariset_alarm_bot</i>. Simpan <b>token</b> yang diberikan. Token ini seperti kata sandi: jangan dibagikan.</li>
+          <li>Buka bot baru Anda lalu tekan <b>Start</b> (atau kirim pesan apa saja).</li>
+          <li>Isi token di bawah, tekan <b>Cari Chat ID saya</b>, lalu <b>Kirim pesan tes</b>.</li>
+        </ol>
+        <div class="row2">
+          <label class="fl">Token bot<input id="a-tok" autocomplete="off" spellcheck="false" placeholder="123456:ABC..."><small>Hanya dipakai untuk tes dari HP ini dan tidak disimpan.</small></label>
+          <label class="fl">Chat ID<input id="a-chat" inputmode="numeric" autocomplete="off"><small>Disimpan di HP ini agar tidak perlu dicari lagi.</small></label>
+        </div>
+        <label class="fl">Username bot (untuk tombol buka Telegram)<input id="a-bot" autocomplete="off" spellcheck="false" placeholder="mejariset_alarm_bot"></label>
+        <div class="qk"><button type="button" data-aact="chatid">Cari Chat ID saya</button><button type="button" data-aact="test">Kirim pesan tes</button></div>
+        <p class="hint" id="a-tgmsg" role="status"></p>
+      </div>
+    </div>
+    <div class="fm">
+      <div class="fs">
+        <h3>Pasang sekali: EA di MT5</h3>
+        <ol class="steps">
+          <li>Unduh <a class="lnk" href="https://github.com/masbasind/mejatrading/blob/main/mt5/MejaRisetAlarm.mq5" target="_blank" rel="noopener">MejaRisetAlarm.mq5</a> (tombol <i>Download raw file</i>).</li>
+          <li>MT5 → <b>File → Open Data Folder</b> → <code>MQL5/Experts/</code>, salin file ke sana. Buka MetaEditor (F4), buka file, tekan <b>Compile</b> (F7).</li>
+          <li>MT5 → <b>Tools → Options → Expert Advisors</b> → centang <b>Allow WebRequest for listed URL</b> → tambahkan <code>https://api.telegram.org</code>.</li>
+          <li>Seret <b>MejaRisetAlarm</b> ke chart GoldOne (atau simbol emas broker lain). Isi <b>Token</b> dan <b>Chat ID</b>, atur risiko % untuk saran lot. Bot akan mengirim "Meja Riset Alarm aktif".</li>
+          <li>Biarkan MT5 menyala. Untuk 24 jam tanpa komputer di rumah, pakai VPS (MT5 punya VPS bawaan berbayar).</li>
+        </ol>
+        <p class="hint">Alarm disimpan di file pada komputer MT5, jadi tetap ada setelah MT5 ditutup dan dibuka lagi. Pesan bisa terlambat 1–3 detik; saat news, harga bisa sudah bergerak jauh. Alarm adalah pengingat untuk memeriksa chart, bukan perintah entry.</p>
       </div>
     </div>
   </div>
@@ -1219,14 +1338,14 @@ $('f-q').addEventListener('change',()=>{labels();calc()});
 bar.addEventListener('click',ev=>{if(ev.target.closest('[data-res]'))$('out').scrollIntoView({behavior:'smooth',block:'start'})});
 new ResizeObserver(()=>drawLad()).observe(lad);
 
-const VW=['peta','sent','lot','cek','jurnal'];
+const VW=['peta','sent','lot','cek','alarm','jurnal'];
 const navsync=v=>{document.querySelectorAll('[data-go]').forEach(b=>{if(b.classList.contains('nv')||b.parentElement.classList.contains('tabs'))b.setAttribute('aria-current',b.dataset.go===v?'page':'false')})};
 const show=(v,kr)=>{
   VW.forEach(x=>{$('v-'+x).hidden=x!==v});body.classList.toggle('onlot',v==='lot');navsync(v);
   if(v==='lot')setMode(kr?'kr':m,false);
   document.dispatchEvent(new CustomEvent('mr-view',{detail:v}));
 };
-const route=()=>{const h=location.hash.slice(1);if(h==='lot'||h==='lot-kripto')show('lot',h==='lot-kripto');else if(h==='cek'||h==='jurnal'||h==='sent')show(h);else show('peta')};
+const route=()=>{const h=location.hash.slice(1);if(h==='lot'||h==='lot-kripto')show('lot',h==='lot-kripto');else if(h==='cek'||h==='jurnal'||h==='sent'||h==='alarm')show(h);else show('peta')};
 window.addEventListener('hashchange',route);
 document.addEventListener('click',ev=>{
   const g=ev.target.closest('[data-go]');
@@ -1383,7 +1502,7 @@ document.addEventListener('click',e=>{
       toast(put(KJ,J)?(editJ?'Perubahan tersimpan':'Trade tercatat'):'Gagal menyimpan: penyimpanan browser penuh atau diblokir');
       editJ=null;fillJ(null);renderJ();
     }else if(k==='clear'){editJ=null;fillJ(null)}
-    else if(k==='json'){dl(`meja-riset-cadangan-${today()}.json`,JSON.stringify({app:'meja-riset',versi:2,dibuat:new Date().toISOString(),jurnal:J,rencana:PL,sentimen:loadA('mr-sent-v1'),instrumen:(()=>{try{return JSON.parse(localStorage.getItem('mr-instr-v1')||'[]')}catch(e){return []}})()},null,1),'application/json')}
+    else if(k==='json'){dl(`meja-riset-cadangan-${today()}.json`,JSON.stringify({app:'meja-riset',versi:2,dibuat:new Date().toISOString(),jurnal:J,rencana:PL,sentimen:loadA('mr-sent-v1'),alarm:loadA('mr-alarm-v1'),instrumen:(()=>{try{return JSON.parse(localStorage.getItem('mr-instr-v1')||'[]')}catch(e){return []}})()},null,1),'application/json')}
     else if(k==='csv'){const H=['Tanggal','Akun','Instrumen','Arah','Lot','Entry','Keluar','SL','TP','Risiko','Hasil','R','Rilis','Sesuai rencana','Emosi','Catatan'];const rows=sorted().map(t=>[t.date,t.acc,t.ins,t.dir,w(t.lot,6),w(t.en,6),w(t.ex,6),w(t.sl,6),w(t.tp,6),w(t.risk,2),w(t.pl,2),t.risk>0?w(t.pl/t.risk,2):'',relS(t.news||''),t.plan,t.emo,t.note].map(csvq).join(';'));dl(`meja-riset-jurnal-${today()}.csv`,'﻿'+[H.join(';')].concat(rows).join('\r\n'),'text/csv')}
     return;
   }
@@ -1402,6 +1521,7 @@ $('j-imp').addEventListener('change',ev=>{
       const mp=new Map(PL.map(p=>[p.id,p]));(Array.isArray(d.rencana)?d.rencana:[]).forEach(p=>{if(p&&p.id)mp.set(p.id,p)});
       let ni=0;if(Array.isArray(d.instrumen)&&d.instrumen.length){const cur=loadA('mr-instr-v1'),mi=new Map(cur.map(o=>[o.k,o]));d.instrumen.forEach(o=>{if(o&&o.k&&o.name)mi.set(o.k,o)});ni=mi.size-cur.length;put('mr-instr-v1',[...mi.values()]);if(window.MR_reloadMy)window.MR_reloadMy()}
       if(Array.isArray(d.sentimen)&&d.sentimen.length){const ms=new Map(loadA('mr-sent-v1').map(x=>[x.d,x]));d.sentimen.forEach(x=>{if(x&&x.d)ms.set(x.d,x)});put('mr-sent-v1',[...ms.values()]);if(window.MR_reloadSent)window.MR_reloadSent()}
+      if(Array.isArray(d.alarm)&&d.alarm.length){const ma=new Map(loadA('mr-alarm-v1').map(x=>[x.name,x]));d.alarm.forEach(x=>{if(x&&x.name&&Array.isArray(x.conds))ma.set(x.name,x)});put('mr-alarm-v1',[...ma.values()]);if(window.MR_reloadAlarm)window.MR_reloadAlarm()}
       const nj=mj.size-J.length,np=mp.size-PL.length;J=[...mj.values()];PL=[...mp.values()];put(KJ,J);put(KP,PL);renderJ();renderPL();
       toast(`Impor selesai: ${nj} trade, ${np} rencana, ${ni} instrumen baru`);
     }catch(e){toast('File ini bukan cadangan Meja Riset')}
@@ -1507,6 +1627,154 @@ document.addEventListener('click',e=>{
 window.MR_reloadSent=()=>{H=loadA(KS);renderH()};
 let dr=null;try{dr=JSON.parse(localStorage.getItem(KSD)||'null')}catch(e){}
 fill(dr);renderH();
+}
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const loadA=k=>{try{const v=JSON.parse(localStorage.getItem(k)||'[]');return Array.isArray(v)?v:[]}catch(e){return []}};
+const loadO=k=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v&&typeof v==='object'?v:null}catch(e){return null}};
+const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+const toast=t=>{const el=$('toast');if(!el)return;el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{el.hidden=true},2600)};
+// Angka: terima koma atau titik, keluarkan titik.
+const nstr=v=>{let s=String(v==null?'':v).trim().replace(/\s/g,'').replace(/^[−–]/,'-');if(!s)return '';if(/[.,].*[.,]/.test(s)){const i=Math.max(s.lastIndexOf('.'),s.lastIndexOf(','));s=s.slice(0,i).replace(/[.,]/g,'')+'.'+s.slice(i+1)}else s=s.replace(',','.');return /^[-+]?\d*\.?\d+$/.test(s)?s:''};
+const clean=s=>String(s==null?'':s).replace(/[|&~\r\n]/g,' ').replace(/\s+/g,' ').trim();
+const KA='mr-alarm-v1',KD='mr-alarm-draft',KC='mr-alarm-cfg';
+
+const OPL={'>=':'≥','<=':'≤','>':'di atas','<':'di bawah','>>':'memotong naik','<<':'memotong turun'};
+const T={
+  bid:{l:'Harga sekarang (bid)',ops:['>=','<=','>>','<<'],f:[['a','Level']]},
+  close:{l:'Candle ditutup',ops:['>','<','>>','<<'],f:[['a','Level']]},
+  rsi:{l:'RSI',ops:['<','>','>>','<<'],f:[['a','Periode',14],['b','Level']]},
+  ema2:{l:'EMA cepat vs EMA lambat',ops:['>>','<<','>','<'],f:[['a','EMA cepat',9],['b','EMA lambat',21]]},
+  cema:{l:'Candle ditutup vs EMA',ops:['>','<','>>','<<'],f:[['a','Periode EMA',50]]},
+  atr:{l:'ATR (volatilitas)',ops:['>','<'],f:[['a','Periode',14],['b','Nilai ($)']]},
+  news:{l:'Hasil news (nilai rilis)',ops:['>=','<='],f:[['k','Kata kunci nama news'],['b','Nilai']]},
+  surp:{l:'Kejutan news (rilis − konsensus)',ops:['>=','<='],f:[['k','Kata kunci nama news'],['b','Selisih']]}
+};
+const blank=()=>({name:'',side:'sell',tf:'M15',conds:[{t:'close',op:'<',a:'',b:'',k:''}],entry:'',sl:'',tp:'',note:''});
+let S=loadO(KD)||blank();if(!Array.isArray(S.conds))S=blank();
+let L=loadA(KA);
+
+const condStr=c=>{
+  const t=T[c.t];if(!t)return '';const op=t.ops.includes(c.op)?c.op:t.ops[0];
+  const a=nstr(c.a),b=nstr(c.b),k=clean(c.k).replace(/[<>=:]/g,'').toLowerCase();
+  if(c.t==='bid')return a?`bid${op}${a}`:'';
+  if(c.t==='close')return a?`close${op}${a}`:'';
+  if(c.t==='rsi')return a&&b?`rsi${parseInt(a)}${op}${b}`:'';
+  if(c.t==='ema2')return a&&b?`ema${parseInt(a)}${op}ema${parseInt(b)}`:'';
+  if(c.t==='cema')return a?`close${op}ema${parseInt(a)}`:'';
+  if(c.t==='atr')return a&&b?`atr${parseInt(a)}${op}${b}`:'';
+  if(c.t==='news'||c.t==='surp')return k&&b?`${c.t}:${k}${op}${b}`:'';
+  return '';
+};
+const cmd=()=>{
+  const cs=S.conds.map(condStr).filter(Boolean);
+  const name=(clean(S.name).replace(/\s+/g,'-')||'alarm-1');
+  const f=[name,S.side.toUpperCase(),S.tf,cs.join(' & '),clean(S.entry).replace(/,/g,'.').replace(/\s/g,''),nstr(S.sl),clean(S.tp).replace(/\s/g,''),clean(S.note)];
+  while(f.length>4&&!f[f.length-1])f.pop();
+  return {line:'/tambah '+f.join(' | '),n:cs.length,bad:S.conds.length-cs.length};
+};
+const mid=e=>{const m=String(e).replace(/\s/g,'').match(/^(\d+(?:[.,]\d+)?)(?:-(\d+(?:[.,]\d+)?))?$/);if(!m)return NaN;const a=parseFloat(m[1].replace(',','.')),b=m[2]?parseFloat(m[2].replace(',','.')):a;return (a+b)/2};
+const out=()=>{
+  const r=cmd();$('a-out').textContent=r.line;
+  const w=[];
+  if(!r.n)w.push('Belum ada syarat yang lengkap.');
+  else if(r.bad)w.push(`${r.bad} syarat belum lengkap dan tidak ikut dikirim.`);
+  const en=mid(S.entry),sl=parseFloat(nstr(S.sl));
+  if(isFinite(en)&&isFinite(sl)){if(S.side==='buy'&&sl>=en)w.push('SL BUY harus di bawah entry.');if(S.side==='sell'&&sl<=en)w.push('SL SELL harus di atas entry.')}
+  if(S.side!=='info'&&!S.sl)w.push('Isi SL agar EA bisa menghitung saran lot.');
+  $('a-warn').hidden=!w.length;$('a-warn').textContent=w.join(' ');
+  put(KD,S);
+};
+const renderConds=()=>{
+  $('a-conds').innerHTML=S.conds.map((c,i)=>{const t=T[c.t]||T.close;
+    return `<div class="crow" data-i="${i}">
+      <label class="fl">Jenis<select data-c="t">${Object.entries(T).map(([k,v])=>`<option value="${k}"${k===c.t?' selected':''}>${v.l}</option>`).join('')}</select></label>
+      <label class="fl">Kondisi<select data-c="op">${t.ops.map(o=>`<option value="${esc(o)}"${o===c.op?' selected':''}>${OPL[o]}</option>`).join('')}</select></label>
+      <div class="ci">${t.f.map(([k,lb])=>`<label class="fl">${lb}<input data-c="${k}" value="${esc(c[k])}" ${k==='k'?'autocomplete="off" placeholder="retail control"':'inputmode="decimal" autocomplete="off"'}></label>`).join('')}
+      ${S.conds.length>1?'<button type="button" class="x" data-crm aria-label="Hapus syarat">Hapus</button>':''}</div>
+    </div>`}).join('');
+};
+const fill=()=>{
+  $('a-name').value=S.name;$('a-tf').value=S.tf;$('a-entry').value=S.entry;$('a-sl').value=S.sl;$('a-tp').value=S.tp;$('a-note').value=S.note;
+  $('a-side').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===S.side)));
+  renderConds();out();
+};
+const TPL={
+  'brk-s':{name:'tembus-sell',side:'sell',tf:'M15',conds:[{t:'close',op:'<',a:'3640'}],entry:'3640-3645',sl:'3660',tp:'3625,3600',note:'tunggu retest ke area entry'},
+  'brk-b':{name:'tembus-buy',side:'buy',tf:'M15',conds:[{t:'close',op:'>',a:'3704'}],entry:'3700-3705',sl:'3682',tp:'3721,3744',note:'tunggu retest ke area entry'},
+  'news-s':{name:'news-sell',side:'sell',tf:'M15',conds:[{t:'surp',op:'>=',k:'retail control',b:'0.2'},{t:'close',op:'<',a:'3640'}],entry:'3640-3645',sl:'3660',tp:'3625,3600',note:'cek US2Y dan DXY naik'},
+  'news-b':{name:'news-buy',side:'buy',tf:'M15',conds:[{t:'surp',op:'<=',k:'retail control',b:'-0.2'},{t:'close',op:'>',a:'3668'}],entry:'3660-3668',sl:'3642',tp:'3686,3704',note:'cek US2Y dan DXY turun'},
+  'rsi':{name:'rsi-jenuh',side:'info',tf:'M15',conds:[{t:'rsi',op:'<',a:'14',b:'30'}],note:'cek pantulan di support'},
+  'ema':{name:'ema-cross',side:'info',tf:'H1',conds:[{t:'ema2',op:'>>',a:'9',b:'21'}],note:'cek arah tren H4'},
+  'lvl':{name:'sentuh-level',side:'info',tf:'M15',conds:[{t:'bid',op:'<=',a:'3625'}],note:'harga sampai support'}
+};
+const norm=o=>{const b=blank();return {...b,...o,conds:(o.conds||[]).map(c=>({t:'close',op:'<',a:'',b:'',k:'',...c}))}};
+
+$('a-tpl').addEventListener('click',e=>{const b=e.target.closest('[data-tpl]');if(!b)return;S=norm(TPL[b.dataset.tpl]);fill();toast('Template dimuat. Sesuaikan angkanya dengan harga sekarang.')});
+$('a-side').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.side=b.dataset.v;$('a-side').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));out()});
+$('af').addEventListener('submit',e=>e.preventDefault());
+$('af').addEventListener('input',e=>{
+  const id=e.target.id,map={'a-name':'name','a-entry':'entry','a-sl':'sl','a-tp':'tp','a-note':'note'};
+  if(map[id]){S[map[id]]=e.target.value;out();return}
+  const r=e.target.closest('.crow'),k=e.target.dataset.c;if(!r||!k||k==='t'||k==='op')return;
+  S.conds[+r.dataset.i][k]=e.target.value;out();
+});
+$('af').addEventListener('change',e=>{
+  if(e.target.id==='a-tf'){S.tf=e.target.value;out();return}
+  const r=e.target.closest('.crow'),k=e.target.dataset.c;if(!r||!k)return;const c=S.conds[+r.dataset.i];
+  if(k==='t'){const t=T[e.target.value];c.t=e.target.value;c.op=t.ops[0];c.a='';c.b='';c.k='';t.f.forEach(([f,,d])=>{if(d!=null)c[f]=String(d)});renderConds();out()}
+  else if(k==='op'){c.op=e.target.value;out()}
+});
+$('a-conds').addEventListener('click',e=>{const b=e.target.closest('[data-crm]');if(!b)return;S.conds.splice(+b.closest('.crow').dataset.i,1);renderConds();out()});
+$('a-add').addEventListener('click',()=>{if(S.conds.length>=6){toast('Maksimal 6 syarat per alarm');return}S.conds.push({t:'close',op:'<',a:'',b:'',k:''});renderConds();out()});
+
+const copy=t=>{const ok=()=>toast('Disalin. Tempel di chat bot Telegram lalu kirim.');
+  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(ok,()=>fb());else fb();
+  function fb(){const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok()}catch(e){toast('Gagal menyalin. Tekan lama teks perintah untuk menyalin.')}ta.remove()}};
+const cfg=()=>loadO(KC)||{};
+const tok=()=>$('a-tok').value.trim();
+const msg=t=>{$('a-tgmsg').innerHTML=t};
+const tokOk=()=>{if(!/^\d{5,}:[\w-]{20,}$/.test(tok())){msg('Token belum benar. Bentuknya angka, titik dua, lalu huruf acak dari @BotFather.');return false}return true};
+
+const renderL=()=>{
+  $('a-list').innerHTML=L.length?L.map((x,i)=>`<div class="hrow"><span><b>${esc(x.name||'alarm')}</b> · ${esc((x.side||'').toUpperCase())} · ${esc(x.tf||'')}</span><span><button type="button" class="x" data-al="${i}">Muat</button><button type="button" class="x" data-ac="${i}">Salin</button><button type="button" class="x" data-ad="${i}">Hapus</button></span></div>`).join(''):'<p class="hint">Belum ada. Template tersimpan di HP ini dan ikut dalam cadangan JSON di halaman Jurnal.</p>';
+};
+$('a-list').addEventListener('click',e=>{
+  let b=e.target.closest('[data-al]');if(b){S=norm(L[+b.dataset.al]);fill();$('af').scrollIntoView({behavior:'smooth',block:'start'});return}
+  b=e.target.closest('[data-ac]');if(b){const keep=S;S=norm(L[+b.dataset.ac]);copy(cmd().line);S=keep;return}
+  b=e.target.closest('[data-ad]');if(b&&confirm('Hapus template ini? Alarm yang sudah dikirim ke bot tidak ikut terhapus; pakai /hapus di Telegram.')){L.splice(+b.dataset.ad,1);put(KA,L);renderL()}
+});
+
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-aact]');if(!b)return;const k=b.dataset.aact;
+  if(k==='copy'){const r=cmd();if(!r.n){toast('Lengkapi minimal satu syarat dulu');return}copy(r.line)}
+  else if(k==='new'){S=blank();fill()}
+  else if(k==='save'){const r=cmd();if(!r.n){toast('Lengkapi minimal satu syarat dulu');return}const o=JSON.parse(JSON.stringify(S));o.name=clean(o.name).replace(/\s+/g,'-')||'alarm-1';L=L.filter(x=>x.name!==o.name);L.unshift(o);toast(put(KA,L)?'Template tersimpan':'Gagal menyimpan: penyimpanan browser penuh atau diblokir');renderL()}
+  else if(k==='tg'){const u=(cfg().bot||'').replace(/^@/,'');if(!u){toast('Isi username bot di bagian "Pasang sekali" di bawah');$('a-bot').focus();return}window.open('https://t.me/'+encodeURIComponent(u),'_blank','noopener')}
+  else if(k==='chatid'){
+    if(!tokOk())return;msg('Mencari...');const url=`https://api.telegram.org/bot${tok()}/getUpdates`;
+    try{const r=await fetch(url),j=await r.json();
+      if(!j.ok){msg('Telegram menolak: '+esc(j.description||'token salah'));return}
+      const ids=[...new Set((j.result||[]).map(u=>u.message&&u.message.chat&&u.message.chat.id).filter(x=>x!=null))];
+      if(!ids.length){msg('Belum ada pesan. Buka bot Anda di Telegram, tekan Start atau kirim "halo", lalu coba lagi.');return}
+      $('a-chat').value=ids[ids.length-1];saveCfg();msg('Chat ID ditemukan: <b>'+esc(ids[ids.length-1])+'</b>. Isi angka ini juga di pengaturan EA.');
+    }catch(err){msg(`Browser memblokir pembacaan langsung. Buka <a class="lnk" href="${esc(url)}" target="_blank" rel="noopener">alamat ini</a>, cari <code>"chat":{"id":</code> lalu salin angkanya.`)}
+  }
+  else if(k==='test'){
+    if(!tokOk())return;const c=$('a-chat').value.trim();if(!/^-?\d+$/.test(c)){msg('Isi Chat ID dulu (angka).');return}
+    const url=`https://api.telegram.org/bot${tok()}/sendMessage?chat_id=${encodeURIComponent(c)}&text=${encodeURIComponent('Tes dari Meja Riset. Bot siap menerima alarm.')}`;
+    try{const r=await fetch(url),j=await r.json();msg(j.ok?'Terkirim. Cek Telegram Anda.':'Telegram menolak: '+esc(j.description||''))}
+    catch(err){try{await fetch(url,{mode:'no-cors'});msg('Permintaan dikirim, tapi balasannya tidak bisa dibaca browser. Cek apakah pesan tes masuk di Telegram.')}catch(e2){msg('Tidak tersambung ke Telegram. Cek koneksi internet.')}}
+  }
+});
+const saveCfg=()=>put(KC,{chat:$('a-chat').value.trim(),bot:$('a-bot').value.trim().replace(/^@/,'')});
+$('a-chat').addEventListener('input',saveCfg);$('a-bot').addEventListener('input',saveCfg);
+{const c=cfg();$('a-chat').value=c.chat||'';$('a-bot').value=c.bot||''}
+window.MR_reloadAlarm=()=>{L=loadA(KA);renderL()};
+fill();renderL();
 }
 </script>
 </body>

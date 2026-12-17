@@ -4,9 +4,11 @@ Aplikasi riset trading pribadi. Bentuknya PWA, jadi bisa dipasang di layar utama
 
 | Halaman | Isi |
 |---|---|
-| Peta | 9 rilis data ekonomi AS, faktor penggeraknya, reaksi pasar, dan kalkulator kejutan |
+| Peta | 11 rilis data ekonomi AS, faktor penggeraknya, reaksi pasar, dan kalkulator kejutan |
 | Lot | Kalkulator lot untuk forex, komoditas, dan kripto, dengan mode rilis berita dan TP bertahap |
+| Sentimen | Barometer sentimen ritel, COT, ETF, Fed, DXY, yield riil |
 | Rencana | Rencana sebelum news: konteks, skenario, dan checklist aturan |
+| Alarm | Penyusun alarm BUY/SELL untuk EA MejaRisetAlarm (Telegram) |
 | Jurnal | Catatan trade, statistik, kurva hasil, hasil per news, ekspor/impor cadangan |
 
 Semua data jurnal dan rencana hanya tersimpan di browser perangkat masing-masing, tidak di repo ini. Rutinlah menekan **Ekspor cadangan (JSON)** di halaman Jurnal.
@@ -33,5 +35,17 @@ Setelah mengubah file, naikkan versi di baris pertama `sw.js` (misalnya `meja-ri
 5. Tombol BUY/SELL selalu meminta konfirmasi sebelum mengirim order. Saat news, naikkan **Cadangan slippage SL** di pengaturan EA.
 
 Coba dulu di akun demo.
+
+## Alarm Telegram (`mt5/MejaRisetAlarm.mq5`)
+EA ini hanya mengirim pesan; tidak membuka posisi. MT5 harus tetap menyala (komputer atau VPS).
+1. Buat bot lewat **@BotFather** (`/newbot`), simpan token. Buka bot dan tekan **Start**.
+2. Cari Chat ID di halaman **Alarm** aplikasi (tombol *Cari Chat ID saya*).
+3. MT5 → **Tools → Options → Expert Advisors** → centang **Allow WebRequest for listed URL** → tambahkan `https://api.telegram.org`.
+4. Salin `MejaRisetAlarm.mq5` ke `MQL5/Experts/`, compile di MetaEditor, seret ke chart emas, isi Token dan Chat ID.
+5. Susun alarm di halaman **Alarm**, salin perintah `/tambah ...`, kirim ke bot. Ketik `/bantuan` di bot untuk semua perintah.
+
+Format aturan: `nama | BUY/SELL/INFO | TF | syarat & syarat | entry | SL | TP | catatan`.
+Syarat: `bid>=3704`, `close<3640`, `close>>3668` (memotong naik), `rsi14<30`, `ema9>>ema21`, `close>ema50`, `atr14>5`, `news:retail control>=0.6`, `surp:retail control>=0.2` (rilis dikurangi konsensus).
+Tanpa diminta, EA juga mengirim pengingat sebelum news AS penting dan hasil rilisnya (aktual, konsensus, revisi bulan lalu).
 
 Materi belajar dan alat bantu pribadi, bukan saran finansial.
